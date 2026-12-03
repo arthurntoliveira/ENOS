@@ -1,0 +1,405 @@
+# Etapa 4 — Montagem da base
+
+> Transforma a base **diária** limpa (etapa 3) em **uma única tabela mensal**, pronta para a redução de dimensionalidade.
+> Cada linha é **uma estação em um mês de um evento**. As colunas trazem as **anomalias** das 5 variáveis e os **rótulos** (classe, evento, RONI e ONI).
+> Script: `scripts/montagem_base.py`. Saídas: `dados_processados/montagem_base/`. Contagens geradas pelo script: `dados_processados/montagem_base/relatorio_montagem.md`.
+
+---
+
+## 1. Caminho dos dados nesta etapa
+
+```
+base diária limpa (etapa 3)
+  │
+  ├─ 1. conferência da pressão entre estações vizinhas ............ seção 4
+  ├─ 2. valor mensal de cada variável (regra 3/5 da OMM) .......... seção 5
+  ├─ 3. média de referência ("normal") de cada estação e mês ...... seção 6
+  ├─ 4. anomalia = valor do mês − normal .......................... seção 6
+  └─ 5. rótulos: classe, evento, RONI e ONI ....................... seção 7
+  │
+  ▼
+base_analise.csv  (uma linha por estação × mês × evento)
+```
+
+## 2. Decisões tomadas antes da montagem
+
+| Decisão | Escolha | Motivo |
+|---|---|---|
+| O que é cada linha | **Uma estação em um mês de um evento** (ex.: "Santa Maria, setembro, 2015/16") | Exigir as mesmas estações com todos os meses de junho a outubro nos 4 eventos (antes da inclusão da La Niña) deixaria só **3 estações** (seção 3). Com uma linha por estação-mês, cada mês válido entra por conta própria |
+| Escala de tempo | **Mensal** | É a escala em que o efeito do ENOS no clima costuma ser analisado. Os dias isolados carregam muita variação do tempo (frentes, chuvas isoladas) sem relação com o ENOS |
+| Valores ou anomalias | **Anomalias** | Com valores brutos, os pontos se agrupariam por **lugar** (serra × litoral) e **época do ano** (julho × outubro), e não pelo ENOS |
+| Normal usada na anomalia | **Média dos 3 eventos de referência**, exigindo o mês válido nos 3 | É a mais rigorosa. Com apenas 2 eventos, as anomalias desses dois ficariam espelhadas (+x e −x) |
+| La Niña (2010/11) e 2026/27 na normal | **Não entram**: são comparados com a normal dos 3 eventos de referência | 2026 não pode influenciar a própria referência. A La Niña, incluída depois como contraste, segue a mesma lógica e preserva a base já montada (seção 6.3) |
+| Papel do RONI e do ONI | **Rótulo**, nunca variável da redução de dimensionalidade | Como variável, aproximariam os pontos pelo valor do índice, e o resultado seria circular. Como rótulo, servem para colorir os pontos e validar o resultado depois (etapa 1, seção 8) |
+| Chuva | **Média diária** (mm/dia) sobre os dias medidos, com a mesma regra 3/5 das outras variáveis | A regra da OMM para o **total** do mês exige o mês completo e deixaria só 7 estação-mês em 2026 (seção 5.2) |
+
+## 3. Por que não usar "as mesmas estações em todos os eventos"
+
+Exigindo as 5 variáveis válidas em **todos** os meses de junho a outubro, nos **4** eventos:
+
+| Regra do mês válido | Estações que sobram |
+|---|---|
+| Até 10 dias faltando e menos de 5 seguidos (mais folgada que a da OMM) | 3 |
+| Mesma regra, sem a chuva | 10 |
+
+As causas são três: a chuva é a variável com mais falhas, julho de 2026 teve uma falha geral (etapa 2, seção 5.3) e 58 das 147 estações de 2026 têm código B, a maioria sem histórico nos eventos de referência (etapa 2, seção 6). Com 3 estações, a análise seria inviável. Por isso cada linha passou a ser uma estação-mês. Com a La Niña, a exigência de estações em comum seria ainda mais restritiva (etapa 2, seção 5.4).
+
+## 4. Conferência da pressão entre estações vizinhas
+
+### 4.1 Por que esta conferência está aqui, e não na limpeza
+
+A limpeza (etapa 3) olha **cada hora de cada estação**. Um sensor de pressão que se desregula aos poucos, ou uma estação que muda de lugar, não gera nenhuma hora absurda: todos os valores parecem normais. O erro só aparece quando se **compara com as vizinhas ao longo de meses**, e para isso é preciso o histórico dos eventos de referência. Por isso a conferência foi feita nesta etapa, antes do cálculo mensal.
+
+### 4.2 Como foi descoberta
+
+Ao conferir as primeiras anomalias de 2026, Rio Grande (A802) mostrou pressão **6,1 hPa abaixo** do normal em julho, muito além da variação regional. A comparação com Jaguarão (A836), a vizinha, revelou o motivo:
+
+| Período | Diferença de pressão Rio Grande − Jaguarão (média mensal) |
+|---|---|
+| 2013 a 2019 | sempre entre **+2,6 e +3,3 hPa** |
+| 2026 | cai ao longo do ano: +0,7 em janeiro, +0,1 em abril, −1,1 em junho, −1,5 em julho, −1,3 em outubro |
+
+A diferença foi calculada só com as horas em que **as duas** estações mediram, a partir dos arquivos horários brutos. Setembro de 2026 tem poucas horas em comum e ficou de fora.
+
+As duas estações estão sob o mesmo tempo, então a diferença entre elas deveria ficar estável. Uma mudança de cerca de 4 hPa, que vai crescendo ao longo de 2026, indica **sensor desregulado**. A comparação com mais vizinhas (seção 4.3) mostrou que o defeito é de Rio Grande, e não de Jaguarão.
+
+O caso oposto confirma o método. Erechim (A828) teve anomalia de −3,3 hPa em agosto de 2026, mas Passo Fundo (−3,1) e Teutônia (−3,0) também. A diferença Erechim − Passo Fundo ficou no padrão de sempre: entre −9,9 e −8,9 hPa de 2013 a 2019, e −9,7 hPa em agosto de 2026. Ali a pressão baixa foi **real**.
+
+### 4.3 Regra aplicada
+
+Para cada estação, cada vizinha e cada mês:
+
+1. **Vizinhas:** estações a até **150 km**. Andrade et al. (2025, p. 7) usam 75 km nos seus testes espaciais. Aqui o raio é maior por dois motivos: a pressão varia de forma muito suave no espaço, bem mais que a chuva ou a temperatura, e com 75 km muitas estações ficariam sem vizinhas suficientes. O raio de 150 km é uma **escolha deste estudo**, e o resultado nos eventos de referência mostra que ele funciona: 99 % dos pares concordam dentro de 1,5 hPa (ver abaixo).
+2. **Histórico do par:** a mediana da diferença diária de pressão (estação − vizinha) nos **eventos de referência**, no mesmo mês do ano. Exige pelo menos 60 dias em comum no histórico, e 20 dias do mesmo mês do ano (se não houver, usa todo o histórico do par). A La Niña e 2026 **não** entram no histórico: são os meses avaliados contra ele.
+3. **Desvio do mês:** a mediana da diferença diária no mês avaliado (pelo menos 10 dias em comum) menos o histórico do par.
+4. **Julgamento:** a estação é marcada se a **mediana dos desvios entre todas as suas vizinhas** passar de **2,5 hPa**, com pelo menos **2 vizinhas**. Com uma só não dá para saber qual das duas está errada. (Andrade et al., 2025, exigem 3 vizinhas; aqui são 2 para que mais estações possam ser conferidas.)
+5. **Repetição:** marca-se a pior estação do mês, ela é retirada das comparações, e o teste se repete até nenhuma passar do limite. Assim, uma estação com defeito não faz suas vizinhas parecerem defeituosas. Andrade et al. (2025, p. 6) também repetem os seus testes até não sobrar caso: "o processo é repetido iterativamente até que outliers não sejam mais identificados".
+
+**Por que usar a mediana:** a mediana não é puxada por poucos dias estranhos (um dia de frente fria passando numa estação antes da outra, por exemplo). Só um desvio que dura o mês todo, como o de um sensor desregulado, muda a mediana.
+
+**Por que 2,5 hPa:** nos eventos de referência, 99 % dos desvios entre pares ficam abaixo de **1,5 hPa** (mediana 0,1). O limite fica bem acima do que o tempo explica e abaixo dos defeitos encontrados (de 2,55 a 23,8 hPa). Também é uma escolha deste estudo, baseada nessa distribuição.
+
+**Base na literatura:** o documento da OMM sobre valores mensais (WMO/TD-No. 341, 1989, seção IV.2, p. 3) lista entre as causas **não climáticas** de mudança numa série a "Station/sensor relocation" (mudança de lugar da estação ou do sensor) e os "Instrument effects e.g. drift, calibration" (sensor desregulado), e recomenda comparar estações entre si para encontrá-las. O teste desta seção é uma forma dessa comparação.
+
+### 4.4 O que é removido
+
+| Situação | O que sai |
+|---|---|
+| Pressão marcada e cabeçalho do arquivo **igual** ao dos eventos de referência | **Só a pressão** daquele mês (sensor com defeito) |
+| Pressão marcada e cabeçalho **diferente** (mais de 1 km ou mais de 10 m de altitude) | **Todas as variáveis** daquele mês: a estação **mudou de lugar**, e temperatura, umidade e chuva também passam a ser de outro local |
+
+A diferença no cabeçalho sozinha **não** basta para dizer que a estação mudou: muitos cabeçalhos só ganharam mais casas decimais ou tiveram a altitude remedida. Curitibanos (A860), por exemplo, tem 118 m de diferença de altitude entre cabeçalhos, mas a pressão não mudou. Por isso a mudança só é considerada quando a pressão a confirma.
+
+### 4.5 Resultado
+
+41 estação-mês marcados entre os 28 152 pares avaliados (lista completa em `pressao_marcados.csv`). Antes da inclusão da La Niña eram 30 entre 22 666; os 30 casos antigos continuam exatamente os mesmos.
+
+| Estação | Evento | Meses | Desvio (hPa) | Diagnóstico | O que saiu |
+|---|---|---|---|---|---|
+| Santana do Livramento (A804) | 2010/11, 2013/14, 2018/19, 2026/27 | jun–set e nov/2010 a mai/2011; jun, nov e dez/2013; out e nov/2018; jun e out/2026 | −15,7 a +12,5 | mudou de lugar mais de uma vez (cabeçalhos até 23 km e 132 m diferentes) | todas as variáveis |
+| Santa Rosa (A810) | 2026/27 | set, out | −5,5 | mudou de lugar (5,7 km, +56 m) | todas as variáveis |
+| Castro (A819) | 2026/27 | ago–out | −3,2 | mudou de lugar (4,8 km, +22 m) | todas as variáveis |
+| Laranjeiras do Sul (B804) | 2026/27 | ago–out | −7,4 | mudou de lugar (0,9 km, +54 m) | todas as variáveis |
+| Rio Grande (A802) | 2026/27 | jun–ago, out | −3,4 | sensor desregulado | pressão |
+| Canguçu (A811) | 2026/27 | jun, jul | −2,9 | sensor desregulado | pressão |
+| Soledade (A837) | 2026/27 | ago–out | +2,7 | sensor desregulado | pressão |
+| Campos Novos (A898) | 2018/19 e 2026/27 | fev/2019; jun–out/2026 | −16,6 e −23,7 | desvio grande sem mudança no cabeçalho | pressão |
+
+Os desvios de cada linha são a mediana dos meses marcados. Fora Santana do Livramento, quase todos os casos são de **2026**.
+
+**Na La Niña, só Santana do Livramento foi marcada**, em 11 dos 12 meses, com pressão cerca de 15 hPa abaixo do histórico (equivale a cerca de 130 m a mais de altitude). Em outubro de 2010 o desvio foi só −0,7 hPa e o mês não foi marcado; isso não tem efeito, porque a estação não tem normal e não entra na base em nenhum evento. Tirando Santana do Livramento, os pares da La Niña concordam quase tanto quanto os da referência:
+
+| Grupo | Mediana | p90 | p99 | Maior desvio |
+|---|---|---|---|---|
+| Eventos de referência | 0,1 | 0,45 | 1,5 | — |
+| La Niña, sem Santana do Livramento | 0,2 | 0,7 | 1,3 | 2,2 |
+| 2026/27 | 0,7 | 3,5 | 24,15 | — |
+
+Desvio absoluto de cada par estação × vizinha no mês, em hPa. A diferença pequena entre a La Niña e a referência é esperada, porque o histórico vem de outros anos (2013 a 2019). Campos Novos tem um desvio de mais de 20 hPa sem mudança no cabeçalho, o que equivale a cerca de 200 m de altitude: é provável que a estação tenha mudado de lugar sem o cabeçalho ser atualizado. Como ela não entra na base final por outros motivos, isso não muda o resultado.
+
+Efeito na base final: **2 linhas de 2026 saíram** (Rio Grande em julho e Canguçu em junho). As demais estações marcadas já ficariam de fora por outros motivos (mês incompleto ou sem normal). Santana do Livramento e Campos Novos não aparecem na base final em nenhum evento.
+
+## 5. Valor mensal de cada variável
+
+### 5.1 Regra do mês válido (OMM)
+
+O documento técnico da OMM sobre o cálculo de valores mensais (WMO/TD-No. 341, 1989, seção V.1) define a **regra 3/5**:
+
+> "If more than 3 consecutive daily values are missing or more than 5 daily values in total in a given month are missing, the monthly mean should not be computed and the year-month mean should be considered as missing."
+
+Ou seja: o mês **não** é calculado se faltarem **mais de 5 dias no total** ou **mais de 3 dias seguidos**. A regra é aplicada **a cada variável separadamente**, e a linha só entra na base se as **5** variáveis forem válidas naquele mês.
+
+Antes de contar as faltas, o calendário de cada estação é completado dia a dia dentro da janela do evento: um dia que não aparece na base diária conta como dia sem medição. Em 2026/27, a janela é cortada no fim do último mês publicado (outubro de 2026).
+
+| Variável mensal | Cálculo | Unidade |
+|---|---|---|
+| `chuva_mm_dia` | média da chuva diária nos dias medidos (seção 5.2) | mm/dia |
+| `tmax_c` | média das temperaturas máximas diárias | °C |
+| `tmin_c` | média das temperaturas mínimas diárias | °C |
+| `ur_pct` | média da umidade relativa diária | % |
+| `pressao_hpa` | média da pressão diária ao nível da estação | hPa |
+
+Diferenças em relação ao documento da OMM, declaradas aqui:
+
+- **Pressão:** a OMM calcula a média diária com as leituras de 00, 06, 12 e 18 UTC (WMO/TD-No. 341, seção V.1.d, p. 6). Aqui a média diária usa as **24 leituras horárias** (com pelo menos 20, etapa 3). Com dados horários, a média de 24 horas representa o dia melhor que 4 leituras.
+- **Umidade relativa:** a OMM sugere a média mensal da umidade **máxima e mínima** diárias (Tabela 2, p. 6–7). Aqui se usa a média mensal da umidade **média** diária, com a mesma regra 3/5.
+
+Todos os cálculos (médias mensais, normais e anomalias) são feitos com **precisão total**. Os valores só são arredondados ao gravar os arquivos, para que os arredondamentos não se acumulem.
+
+### 5.2 A chuva: média diária em vez de total do mês
+
+Para o **total** de chuva do mês, a OMM é mais rígida que a regra 3/5 (WMO/TD-No. 341, seção V.1.a):
+
+> "If any daily totals are missing and the corresponding accumulated totals are also missing, the monthly total should not be computed and the year-month total should be considered as missing."
+
+**Por que a regra é rígida:** se faltar 1 dia, não dá para saber se nele choveu 0 ou 80 mm. O total do mês fica indefinido.
+
+**Por que ela inviabiliza este estudo:** as falhas da rede do INMET às vezes atingem quase todas as estações ao mesmo tempo. Em 25/06/2013, 62 das 80 estações perderam 1 ou 2 horas de chuva, e só 2 ficaram com o dia completo. Além disso, o último dia de 2026 (31/10) é incompleto por construção (etapa 3, seção 5), então nenhum outubro de 2026 teria total. Com a regra rígida, em junho a outubro sobrariam:
+
+| Como tratar a chuva | Linhas de cada evento de referência | Linhas de 2026 | Linhas da La Niña |
+|---|---|---|---|
+| Total do mês, mês completo (OMM) | 76 | **7** | 82 |
+| **Média diária com a regra 3/5 (adotado)** | **157** | **47** | **120** |
+| Sem chuva | 198 | 85 | 130 |
+
+(Na coluna da La Niña, contando só os meses de estações que têm normal.)
+
+**O que foi adotado:** a chuva entra como **média por dia medido**:
+
+> chuva_mm_dia = soma da chuva nos dias medidos ÷ número de dias medidos
+
+- Dia medido **com chuva** entra com o valor medido; dia medido **sem chuva** entra como **0 mm**; dia **sem medição** fica de fora.
+- Não é a média só dos dias com chuva: essa mediria a força de cada chuva, e não se o mês foi seco ou chuvoso.
+- Com o mês completo, a média diária é o total do mês dividido pelo número de dias, então as duas medidas carregam a mesma informação.
+- **Suposição:** os dias sem medição foram parecidos com os medidos. Por isso a tolerância é pequena: a mesma regra 3/5 (até 5 dias, no máximo 3 seguidos).
+- Esta é uma **adaptação** da regra da OMM para totais, adotada e declarada neste estudo.
+
+A chuva diária continua exigindo as **24 horas** do dia (etapa 3, seção 4).
+
+## 6. Normal e anomalia
+
+### 6.1 Normal de referência
+
+Para cada estação e cada mês do ano (janeiro a dezembro):
+
+> normal = média do valor mensal nos **3 eventos de referência** (2013/14, 2015/16 e 2018/19)
+
+- Exige o mês válido (as 5 variáveis) nos **3** eventos. Sem isso, a estação não tem normal para aquele mês, e aquele mês da estação não entra na base em nenhum evento.
+- **2026/27 nunca entra no cálculo da normal**, para que o evento em estudo não influencie a própria referência.
+- **A La Niña (2010/11) também não entra** (seção 6.3).
+- **Atenção ao nome:** a OMM chama de *normal* uma média de 30 anos e de *normal provisória* uma média de pelo menos 10 anos (WMO/TD-No. 341, seção III). A média de 3 anos usada aqui **não** é uma normal climatológica. É uma **média de referência** dos três eventos do estudo, chamada de "normal" só por simplicidade.
+
+### 6.2 Anomalia
+
+> anomalia = valor do mês − normal da estação para aquele mês do ano
+
+Exemplo real (linha conferida à mão), Porto Alegre (A801), junho de 2026:
+
+| | Chuva (mm/dia) | Tmáx (°C) |
+|---|---|---|
+| Junho de 2026 | 0,83 (26 dias medidos) | 17,81 (30 dias) |
+| Normal de junho | 4,59 = média de 3,52 (2013), 5,24 (2015) e 5,00 (2018) | 19,35 = média de 18,93, 20,84 e 18,27 |
+| **Anomalia** | **−3,75** (junho mais seco que a referência) | **−1,54** (mais frio) |
+
+Os valores da tabela estão arredondados. A anomalia é calculada com os valores completos (0,8308 − 4,5857 = −3,7549 → −3,75), por isso a subtração dos números arredondados pode diferir na última casa.
+
+Segundo exemplo, da La Niña: Porto Alegre em junho de 2010 teve 6,87 mm/dia (30 dias medidos) e Tmáx média de 19,73 °C. Com a mesma normal de junho, as anomalias são **+2,28 mm/dia** e **+0,38 °C**, iguais às da tabela final.
+
+**Consequência da normal de 3 eventos:** nos eventos de referência, as anomalias de cada estação e mês somam zero. Elas mostram como cada evento se afastou da **média dos três**, e não de um clima de longo prazo. Isso é suficiente para a pergunta do estudo, que é comparar os eventos entre si e ver de qual deles 2026 se aproxima.
+
+### 6.3 La Niña: por que ela não entra na normal
+
+Quando a La Niña foi incluída (etapa 1, seção 6.6), havia duas formas de tratá-la:
+
+- **Opção A:** a normal passa a ser a média de 4 eventos (os 3 de referência e a La Niña), exigindo o mês válido nos 4.
+- **Opção B (adotada):** a normal continua sendo a dos 3 eventos de referência. A La Niña é **comparada** com ela, como 2026/27.
+
+As duas foram calculadas antes da decisão, fora do repositório. Resultado em junho a outubro:
+
+| | Opção B | Opção A |
+|---|---|---|
+| Linhas de cada evento de referência | 157 (50 estações) | 120 (42 estações) |
+| Estações por estado na referência (RS / PR / SC) | 25 / 13 / 12 | 23 / 7 / 12 |
+| Linhas de 2026/27 | **47** (19 estações) | **36** (16 estações) |
+| Linhas de 2026/27 em julho | 5 | 2 |
+| Linhas da La Niña | 120 | 120 |
+
+Na opção A, toda estação-mês sem dado válido em 2010 sairia **de todos os eventos**, inclusive de 2026. Das 11 linhas de 2026 que se perderiam, 5 são de Teutônia, que não tem arquivo de 2010 nem de 2011, e 6 são de meses sem dado válido em 2010: Dois Vizinhos (3) e Marechal Cândido Rondon (2), por falhas, e São Mateus do Sul (1), fundada só em abril de 2011.
+
+**A escolha da normal não muda a distância entre os eventos.** Numa mesma estação e mês, a anomalia de qualquer evento é "valor do evento − normal". Trocar a normal soma **o mesmo número** à anomalia de todos os eventos daquela estação e mês. Por exemplo, a diferença entre a La Niña e 2015/16 em Porto Alegre, em junho, é igual nas duas opções. Na comparação feita fora do repositório, nas linhas presentes nas duas opções, a anomalia mudou em média +0,39 mm/dia na chuva, +0,12 °C na Tmáx, +0,18 °C na Tmín, +0,58 pontos na umidade e −0,11 hPa na pressão, **igualmente em todos os eventos**. A escolha só muda onde fica o "zero".
+
+**Decisão:** a equipe escolheu a **opção B** (02/12/2026). De junho a outubro, ela mantém 638 linhas contra 516 da opção A (24 % a mais); contando só os eventos de referência e 2026/27, são 518 contra 396 (31 % a mais). Além disso, ela não muda nenhum valor da base já montada e não infla nem reduz o contraste entre os eventos. É também a mesma lógica já usada para 2026/27: um evento que está sendo comparado não entra na própria referência.
+
+**Conferência depois de rodar:** as 1 322 linhas dos eventos que já existiam, as normais e as 30 estação-mês marcadas na pressão ficaram **idênticas** às da versão anterior.
+
+### 6.4 Cuidado: os eventos de referência ficam mais "presos" ao centro
+
+Um efeito da construção precisa ser levado em conta na leitura dos gráficos. Como a normal é a média dos 3 eventos de referência, a anomalia de cada um deles já está "descontada" em parte dele mesmo. A conta é exata: a anomalia de um evento de referência em relação à média dos **outros dois** é **1,5 vez** a anomalia usada na base.
+
+Na teoria, se todos os anos variassem igualmente em torno de um mesmo clima, a anomalia de um evento de fora da normal (La Niña ou 2026) teria variância **2 vezes** maior que a de um evento de referência, ou seja, um espalhamento cerca de 1,4 vez maior (desvio padrão). Isso aconteceria só pela construção, sem nenhuma diferença real de clima.
+
+Nos dados, o efeito não aparece de forma clara. Desvio padrão das anomalias de junho a outubro:
+
+| Evento | Chuva | Tmáx | Tmín | Umidade | Pressão |
+|---|---|---|---|---|---|
+| La Niña 2010/11 | 3,06 | 0,79 | 1,03 | 2,81 | 0,70 |
+| Neutro 2013/14 | 2,79 | 0,87 | 0,79 | 3,17 | 0,85 |
+| Forte 2015/16 | 2,78 | 1,56 | 1,42 | 3,46 | 0,96 |
+| Fraco 2018/19 | 2,17 | 1,17 | 1,07 | 3,44 | 0,61 |
+| 2026/27 | 3,10 | 1,27 | 1,52 | 3,40 | 1,76 |
+
+A La Niña tem espalhamento parecido com o dos eventos de referência. 2026/27 é mais espalhado na pressão, mas as anomalias de pressão de 2026 são coerentes no espaço: nas 23 linhas de 2026 com pelo menos 2 vizinhas (limitação 4), a diferença para a mediana das vizinhas não passa de 1,4 hPa, bem menos que o espalhamento do próprio evento (1,76 hPa). As outras 24 linhas têm menos de 2 vizinhas em 2026 e não puderam ser conferidas assim. A diferença vem de meses inteiros com pressão alta ou baixa em toda a região: a média de 2026 vai de −2,3 hPa em julho a +1,4 hPa em setembro, e dentro de cada mês o desvio padrão fica perto de 1 hPa. Mesmo assim, na análise deve-se comparar **a posição e a direção** de cada grupo, e não o tamanho das nuvens de pontos (etapa 5).
+
+## 7. Rótulos
+
+| Coluna | Conteúdo |
+|---|---|
+| `classe` | la nina, neutro, fraco, forte ou "em estudo" (etapa 1). Escrito sem acento ("la nina") para evitar problemas de codificação em outros programas |
+| `evento` | 2010/11, 2013/14, 2015/16, 2018/19 ou 2026/27 |
+| `trimestre` | trimestre móvel **centrado** no mês: janeiro → DJF, junho → MJJ, julho → JJA, outubro → SON |
+| `roni`, `oni` | valor do índice naquele trimestre (`dados_brutos/indices_enos/`) |
+| `comparavel_2026` | `True` nos meses em que 2026/27 tem dados (hoje, junho a outubro) |
+
+- **Outubro de 2026 está sem RONI e ONI:** o trimestre SON/2026 ainda não foi publicado (o último é ASO/2026). São 14 linhas. Os índices serão preenchidos quando o script rodar com o arquivo atualizado da NOAA.
+- Os índices são **rótulos**: servem para colorir os pontos e validar o resultado, e **não** entram como variável na redução de dimensionalidade (seção 2).
+
+## 8. Resultado
+
+### 8.1 Linhas da base final
+
+| Evento | jun | jul | ago | set | out | nov | dez | jan | fev | mar | abr | mai | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2010/11 (la nina) | 18 | 18 | 24 | 29 | 31 | 33 | 33 | 37 | 35 | 36 | 24 | 24 | 342 |
+| 2013/14 (neutro) | 23 | 27 | 33 | 35 | 39 | 41 | 42 | 42 | 41 | 43 | 31 | 28 | 425 |
+| 2015/16 (forte) | 23 | 27 | 33 | 35 | 39 | 41 | 42 | 42 | 41 | 43 | 31 | 28 | 425 |
+| 2018/19 (fraco) | 23 | 27 | 33 | 35 | 39 | 41 | 42 | 42 | 41 | 43 | 31 | 28 | 425 |
+| 2026/27 (em estudo) | 7 | 5 | 10 | 11 | 14 | — | — | — | — | — | — | — | 47 |
+
+- **Total: 1 664 linhas de 70 estações** (1 322 antes da La Niña). Os três eventos de referência têm exatamente as mesmas estações em cada mês, por causa da exigência da normal.
+- **Junho a outubro** (`comparavel_2026`): 157 linhas em cada evento de referência, 120 na La Niña e 47 em 2026/27.
+- **2026/27 tem 19 estações**: 15 no RS, 3 no PR e 1 em SC. Nos eventos de referência são 70: 35 no RS, 18 em SC e 17 no PR.
+- **A La Niña tem 62 estações** no ano todo (RS 32, SC 18, PR 12) e 42 de junho a outubro (RS 23, SC 12, PR 7). Ela tem menos linhas que a referência porque 8 das 70 estações com normal ficam de fora: 3 não têm arquivo de 2010/11 (A882, A883 e A884) e 5 têm arquivo, mas nenhum mês válido nos meses em que há normal (entre elas Ventania e São Mateus do Sul, que só começaram a medir em abril de 2011). Além disso, alguns meses de 2010 tiveram falhas.
+
+### 8.2 Por que tantos meses de 2026 ficaram de fora
+
+| Situação dos 735 estação-mês de 2026/27 (147 estações × 5 meses) | Quantidade |
+|---|---|
+| Entraram na base | 47 |
+| Mês inválido em 2026 (regra 3/5) | 107 |
+| Mês válido, mas a estação não tem normal para aquele mês | 184 |
+| Inválido e sem normal | 397 |
+
+A maior parte fica de fora por **falta de histórico**: estações novas de 2026 ou que não tinham o mês válido nos 3 eventos de referência.
+
+Na La Niña (936 estação-mês = 78 estações × 12 meses): 342 entraram, 61 tinham normal mas o mês foi inválido em 2010/11, 404 eram meses válidos de estações sem normal para o mês e 129 eram inválidos e sem normal.
+
+### 8.3 Conferência de coerência (não é resultado da análise)
+
+Média das anomalias de junho a outubro, só para conferir se a montagem produz números com sentido físico:
+
+| Evento | Chuva (mm/dia) | Tmáx (°C) | Tmín (°C) | Umidade (%) | Pressão (hPa) |
+|---|---|---|---|---|---|
+| 2010/11 (la nina) | −1,56 | −0,48 | −0,73 | −2,31 | +0,45 |
+| 2013/14 (neutro) | −0,36 | −0,47 | −0,94 | −1,48 | +0,43 |
+| 2015/16 (forte) | +0,84 | +0,89 | +1,04 | +0,23 | −0,56 |
+| 2018/19 (fraco) | −0,47 | −0,42 | −0,10 | +1,26 | +0,14 |
+| 2026/27 | +0,43 | −1,04 | −0,21 | +4,14 | +0,02 |
+
+Os sinais são coerentes entre si. O El Niño forte (2015/16) foi mais chuvoso e mais quente que os outros. A La Niña ficou no lado oposto na chuva (a mais seca), na umidade (a mais seca) e na pressão (a mais alta). 2026 está mais chuvoso, mais úmido e com máximas mais baixas, combinação típica de céu mais nublado. A comparação de verdade é feita na redução de dimensionalidade, depois da etapa 5.
+
+### 8.4 Conferências feitas na tabela final
+
+- Nenhuma linha repetida (evento, estação, ano, mês).
+- Nenhuma anomalia ausente. Os únicos vazios são o RONI e o ONI de outubro de 2026 (seção 7).
+- Trimestre correto em todos os meses (janeiro → DJF … dezembro → NDJ).
+- Uma linha de 2026 e uma da La Niña recalculadas à mão a partir da base diária (seção 6.2): valores iguais aos da tabela.
+- La Niña: nenhum RONI ou ONI vazio. O RONI das linhas vai de −1,63 a −0,52, todos na faixa de La Niña.
+- Depois da inclusão da La Niña: as 1 322 linhas dos outros eventos, as normais, `mensal_completo.csv` desses eventos e a lista de estação-mês marcados na pressão são **idênticos** aos da versão anterior. Nenhuma estação teve a maior diferença de cabeçalho entre eventos alterada pelos cabeçalhos de 2010/11.
+
+## 9. Arquivos gerados em `dados_processados/montagem_base/`
+
+| Arquivo | Conteúdo |
+|---|---|
+| `base_analise.csv` | **Tabela final** para a análise: uma linha por estação × mês × evento |
+| `mensal_completo.csv` | Todos os meses de todas as estações (válidos ou não), com valores, faltas, maior sequência de faltas, RONI e ONI |
+| `normais_referencia.csv` | Normal de cada estação e mês do ano |
+| `estacoes.csv` | Cabeçalho de cada estação em cada evento, e as maiores diferenças de posição e altitude entre eventos |
+| `pressao_pares.csv` | Todos os pares estação × vizinha × mês avaliados na conferência da pressão |
+| `pressao_marcados.csv` | Estação-mês marcados na conferência da pressão e o que foi removido |
+| `relatorio_montagem.md` | Contagens geradas automaticamente |
+
+### Colunas de `base_analise.csv`
+
+| Coluna | Papel na análise | Significado |
+|---|---|---|
+| `classe`, `evento` | rótulo | classe e evento (etapa 1) |
+| `codigo`, `estacao`, `uf`, `latitude`, `longitude`, `altitude` | identificação | estação. Os metadados são os do cabeçalho mais recente |
+| `ano`, `mes` | identificação | mês da linha |
+| `trimestre`, `roni`, `oni` | rótulo | índice do ENOS no trimestre centrado no mês |
+| `comparavel_2026` | filtro | `True` nos meses em que 2026/27 tem dados |
+| `anom_chuva_mm_dia` | **variável** | anomalia da chuva média diária (mm/dia) |
+| `anom_tmax_c` | **variável** | anomalia da média das máximas (°C) |
+| `anom_tmin_c` | **variável** | anomalia da média das mínimas (°C) |
+| `anom_ur_pct` | **variável** | anomalia da umidade relativa média (pontos percentuais) |
+| `anom_pressao_hpa` | **variável** | anomalia da pressão média ao nível da estação (hPa) |
+
+**Só as 5 colunas `anom_*` entram na redução de dimensionalidade.** As demais servem para identificar, filtrar e colorir os pontos.
+
+## 10. Como reproduzir
+
+```
+python scripts/montagem_base.py
+```
+
+Requer Python 3 com `pandas` e `numpy`. Lê `dados_processados/limpeza/base_diaria_limpa.csv` e `dados_brutos/indices_enos/`, e reescreve tudo em `dados_processados/montagem_base/`. Leva cerca de 10 segundos; a conferência da pressão é a parte mais demorada. Todos os limites (regra 3/5, raio e limite da pressão, janelas) estão no topo do script.
+
+**Inclusão da La Niña (02/12/2026):** no script, a janela `2010/11` foi acrescentada a `JANELAS`, a classe "la nina" a `CLASSE`, e o evento foi registrado como `CONTRASTE`, fora de `REFERENCIA` (que define a normal). O relatório automático passou a mostrar também os motivos de entrada ou saída dos meses da La Niña e a distribuição dos desvios de pressão separada por evento.
+
+**Quando o INMET publicar novembro de 2026 em diante**, basta colocar os novos arquivos em `dados_brutos/2026/`, rodar `scripts/limpeza.py` e depois `scripts/montagem_base.py`. A janela de 2026/27 se estende sozinha até o último mês publicado. O mesmo vale para o arquivo atualizado do RONI e do ONI.
+
+## 11. Pontos levados para as próximas etapas
+
+Os pontos 1 a 4 e 6 foram atendidos na etapa 5, de limpeza para o ReduzLab (`docs/05_limpeza_reduzlab/LIMPEZA_REDUZLAB.md`).
+
+1. Usar **só as 5 colunas `anom_*`** como variáveis. Os rótulos servem para colorir e validar.
+2. **Padronizar as variáveis** antes da redução de dimensionalidade. As escalas são diferentes (a umidade varia ±16 pontos e a pressão ±4 hPa), e sem padronização a umidade e a chuva dominariam.
+3. Para comparar com 2026/27, usar **os meses em que ele tem dados** (`comparavel_2026 = True`).
+4. Considerar uma versão da análise só com as **mesmas estações** de 2026/27 nos eventos de referência. Hoje 2026 está concentrado no RS (15 de 19 estações), enquanto a referência se divide entre RS, SC e PR.
+5. Rodar de novo as etapas 3 e 4 quando houver dados novos de 2026 e do RONI.
+6. Incluir a **La Niña** nas entradas do ReduzLab como uma quinta classe, e comparar a **posição e a direção** dos grupos, e não o tamanho das nuvens (seção 6.4).
+
+## 12. Limitações
+
+1. **A normal tem só 3 anos**, e não 30. As anomalias medem o afastamento em relação à média dos três eventos, não ao clima de longo prazo (seção 6).
+2. **2026/27 tem poucas linhas** (47) e está concentrado no RS. O resultado para 2026 deve ser lido com isso em mente e revisto quando o INMET publicar os próximos meses.
+3. **A chuva é média diária**, uma adaptação da regra da OMM para totais, que supõe que os dias sem medição (até 5) foram parecidos com os medidos (seção 5.2).
+4. **A conferência espacial que remove dados foi feita só para a pressão**, a variável mais estável no espaço e a que revelou os defeitos. Nas outras variáveis foi feita só uma verificação, sem remover nada: a diferença entre a anomalia de cada estação e a mediana das anomalias das vizinhas (até 150 km, pelo menos 2 vizinhas, mesmo evento e mês), nas linhas da base final:
+
+   | | Chuva (mm/dia) | Tmáx (°C) | Tmín (°C) | Umidade (pontos) | Pressão (hPa) |
+   |---|---|---|---|---|---|
+   | Eventos de 2013 a 2026: maior valor | 7,0 | 1,5 | 2,2 | 8,8 | 1,8 |
+   | Eventos de 2013 a 2026: 99 % abaixo de | 4,7 | 1,1 | 1,1 | 4,2 | 0,9 |
+   | La Niña: maior valor | 7,7 | 2,3 | 1,5 | 10,1 | 1,2 |
+   | La Niña: 99 % abaixo de | 6,3 | 1,4 | 1,1 | 6,0 | 0,9 |
+
+   Três casos da La Niña passaram do maior valor dos outros eventos, e foram olhados um a um:
+
+   - **Torres, março de 2011** (Tmáx 2,28 °C abaixo e umidade 10,1 pontos acima das vizinhas). Torres fica no litoral, e duas das suas três vizinhas nesse mês (São Joaquim e Canela) ficam na serra, onde o tempo pode ser bem diferente. A umidade de Torres fica acima da das vizinhas em todos os 8 meses da La Niña em que ela é comparada (de +1,5 a +10,1 pontos), o que combina com o litoral. A Tmáx destoa só em março; nos outros meses fica entre −0,6 e +0,9 °C. No mesmo mês, a Tmín (+0,01 °C) e a pressão (+0,6 hPa) concordam com as vizinhas. Não há prova de defeito, e março não entra na comparação com 2026.
+   - **Xanxerê, setembro de 2010** (chuva 7,7 mm/dia abaixo das vizinhas). Xanxerê somou 19,6 mm, com 30 dias medidos e 14 dias com chuva registrada. As 4 vizinhas usadas na conta (as que estão na base nesse mês) ficam ao sul e a oeste, e todas tiveram muita chuva: Erechim 195 mm, Frederico Westphalen 225 mm, Dionísio Cerqueira 124 mm e Passo Fundo 233 mm. Na base diária, as estações ao norte e a leste, que não entram na base nesse mês, também tiveram pouca chuva: Novo Horizonte 62 mm, Caçador 41 mm, e General Carneiro 18 mm em 22 dias medidos. Os dados indicam um contraste entre o sul e o norte da região, e Xanxerê fica no lado seco. Mas 19,6 mm em 14 dias com chuva é muito pouco por dia, e **não dá para descartar** um pluviômetro que registrava menos do que caía. Como as regras do estudo só removem com evidência de defeito (etapa 3), o mês foi **mantido**. Setembro entra na comparação com 2026, então este é **um** dos 120 pontos da La Niña de junho a outubro.
+   - **São Gabriel, abril de 2011** (Tmáx 1,49 °C acima das vizinhas). É praticamente igual ao maior valor dos outros eventos (1,46 °C).
+
+   Estações com só uma vizinha a até 150 km ficam fora desta verificação, como na da pressão (limitação 6). O maior caso delas é Morretes, no litoral do Paraná, em março de 2011, com chuva 17,2 mm/dia acima da única vizinha. Março não entra na comparação com 2026.
+
+   *Nota de método:* numa versão anterior deste documento, esta limitação citava 2,1 °C como maior valor de Tmáx. Esse número vinha de uma conta que aceitava comparar com **uma só** vizinha (com essa regra, o maior valor é 2,13 °C). A conta foi refeita com pelo menos 2 vizinhas, o mesmo mínimo da conferência da pressão (seção 4.3).
+5. **A mudança de lugar só é detectada quando a pressão muda.** Uma estação que mudou sem mudar de altitude não é detectada.
+6. Estações com **menos de 2 vizinhas** não passam pela conferência da pressão.
+7. **A La Niña é de 2010/11, antes do período da normal (2013 a 2019), e 2026 vem depois.** Mudanças lentas ao longo do tempo, como aquecimento ou troca de sensores, podem fazer 2010 parecer mais frio e 2026 mais quente sem relação com o ENOS. Nos dados não há sinal de que isso domine: de junho a outubro, a Tmáx da La Niña (−0,48 °C) é praticamente igual à do neutro (−0,47 °C), e 2026 está **mais frio** que a referência (−1,04 °C). Mesmo assim, a comparação de temperatura entre anos distantes deve ser lida com cuidado.
+8. **Os eventos fora da normal (La Niña e 2026) podem parecer mais espalhados só pela construção** (seção 6.4).
+
+## 13. Referências
+
+Cópias dos documentos, origem exata e trechos usados: `docs/referencias/` (uma pasta por referência, com um `FONTE.md`).
+
+- WORLD METEOROLOGICAL ORGANIZATION (WMO). *Calculation of Monthly and Annual 30-Year Standard Normals*. Geneva: WMO, 1989. (WCDP-No. 10; WMO-TD/No. 341). Disponível em: <https://posmet.ufv.br/wp-content/uploads/2017/04/MET-481-WMO-341.pdf>. Acesso em: 02 dez. 2026. Pasta: `docs/referencias/WMO_1989_TD341_Normais_Mensais/`.
+- ANDRADE, B. C. de; MIRANDA, P.; SIQUEIRA, V.; FAN, F.; PAIVA, R.; RUHOFF, A.; WARREN, M. Metodologia de controle e garantia de qualidade de dados meteorológicos medidos observados com foco no cálculo da evapotranspiração de referência. In: SIMPÓSIO BRASILEIRO DE RECURSOS HÍDRICOS, 26., 2025, Vitória. *Anais* [...]. [S.l.]: ABRHidro, 2025. ISSN 2318-0358. Disponível em: <https://files.abrhidro.org.br/Eventos/Trabalhos/248/XXVI-SBRH0441-1-20250623-153126.pdf>. Acesso em: 02 dez. 2026. Pasta: `docs/referencias/Andrade_et_al_2025_Controle_Qualidade_INMET/`.
+- NOAA/CPC. *RONI.ascii.txt* e *oni.ascii.txt*. Acesso em: 02 dez. 2026. Ver `dados_brutos/FONTES.md`.

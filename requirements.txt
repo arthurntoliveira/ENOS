@@ -1,0 +1,5 @@
+# Dependências para reproduzir as etapas 3 a 5 (scripts/limpeza.py, scripts/montagem_base.py e
+# scripts/limpeza_reduzlab.py). Versões exatas usadas para gerar os arquivos de dados_processados/.
+# Python usado: 3.13.
+pandas==2.3.2
+numpy==2.3.2
