@@ -55,7 +55,7 @@ Na La Niña, os limiares são os mesmos, com sinal negativo. O CPTEC identifica 
 
 | Problema | Consequência para o estudo |
 |---|---|
-| As tabelas terminam em **2015-16** (El Niño) e **2017-18** (La Niña), embora os PDFs tenham sido gerados em dezembro de 2024 | Não classificam 2018/19 nem 2026/27 |
+| O último evento listado é **2015-16** na tabela do El Niño e **2017-18** na da La Niña, embora os PDFs tenham sido gerados em dezembro de 2024 (o período coberto não é informado) | Não classificam 2018/19 nem 2026/27 |
 | A climatologia está **fixa em 1981–2010 desde 2011** | Infla os eventos recentes, o mesmo problema que levou a NOAA a trocar o ONI pelo RONI |
 | O texto não detalha tudo (se a anomalia é mensal ou média móvel, a versão exata dos dados) | Não é possível reproduzir o cálculo exatamente para os anos que faltam |
 
@@ -86,13 +86,13 @@ A essas três classes se soma **um evento de La Niña** como contraste (seção 
 
 ### 6.2 Período possível: desde 2007
 
-Só faz sentido escolher eventos para os quais existam dados das estações automáticas do INMET. Pelas datas de fundação nos cabeçalhos dos arquivos de 2026 (que só incluem as estações ainda existentes em 2026), havia **7 estações no Sul em 1º de junho de 2006**, 34 em 1º de junho de 2007 e **67 em 1º de junho de 2008** (ver `docs/02_dados_brutos/DADOS_BRUTOS.md`, seção 6). Portanto, os eventos são escolhidos **a partir de 2007**.
+Só faz sentido escolher eventos para os quais existam dados das estações automáticas do INMET. Pelas datas de fundação nos cabeçalhos dos arquivos de 2026 (que só incluem as estações ainda existentes em 2026), havia 5 estações no Sul em 1º de junho de 2002, **7 de 2003 a 2006**, poucas demais para cobrir a região: **7 estações no Sul em 1º de junho de 2006**, 34 em 1º de junho de 2007 e **67 em 1º de junho de 2008** (ver `docs/02_dados_brutos/DADOS_BRUTOS.md`, seção 6). Portanto, os eventos são escolhidos **a partir de 2007**.
 
 ### 6.3 Todos os El Niños desde 1997
 
 Calculados com a regra da seção 5 a partir de `dados_brutos/indices_enos/` (acesso em 05/12/2026; até ASO/2026, os valores são iguais aos do acesso de 02/12/2026, usado na decisão):
 
-| El Niño | Episódio pelo RONI | Trimestres | Pico do RONI | Classe | Pico do ONI (classe) | Há estações? |
+| El Niño | Episódio pelo RONI | Trimestres | Pico do RONI | Classe | Pico do ONI (classe) | Rede regional? (seção 6.2) |
 |---|---|---|---|---|---|---|
 | 1997/98 | AMJ/1997 – MAM/1998 | 12 | 2,28 | Forte | 2,37 (forte) | Não |
 | 2002/03 | JJA/2002 – DJF/2003 | 7 | 1,33 | Moderado | 1,19 (moderado) | Não |
@@ -111,13 +111,13 @@ Pelo ONI, 2019/20 também seria um El Niño fraco (pico 0,75). Pelo RONI, ele n�
 **Resultado:**
 
 - **Forte → 2015/16.** É o El Niño mais forte desde 2007 e, até a data de acesso, do século XXI (2026/27, ainda em andamento, estava em 2,15 em SON/2026). Desde 1997, só o de 1997/98 o supera, e por muito pouco (2,28 contra 2,25); antes dele, o de 1982/83 chegou a 2,40. Os dois são anteriores à rede de estações.
-- **Fraco → 2018/19.** É o El Niño mais fraco desde 2007. O de 2004/05 (0,71) é mais fraco, mas é anterior à rede.
+- **Fraco → 2018/19.** É o El Niño mais fraco desde 2007. O de 2004/05 (0,71) é mais fraco, mas é anterior à rede regional (em 1º de junho de 2004 havia só 7 estações no Sul).
 
 ### 6.4 Neutro
 
 Janelas jun → mai sem nenhum episódio, de 2000 a 2025:
 
-| Janela | RONI (mín. a máx.) | ONI (mín. a máx.) | Há estações? | Observação |
+| Janela | RONI (mín. a máx.) | ONI (mín. a máx.) | Rede regional? (seção 6.2) | Observação |
 |---|---|---|---|---|
 | 2001/02 | −0,32 a 0,22 | −0,33 a 0,30 | Não | — |
 | 2003/04 | −0,24 a 0,25 | −0,13 a 0,34 | Não | — |
@@ -126,11 +126,11 @@ Janelas jun → mai sem nenhum episódio, de 2000 a 2025:
 
 Em 2016/17 e 2024/25, só o ONI fica neutro; pelo RONI há La Niña. Por isso, esses anos ficam fora da lista.
 
-**Resultado: Neutro → 2013/14.** É o único ano do período com estações em que nenhum trimestre passa de ±0,5 pelo RONI nem pelo ONI. 2012/13 também não tem episódio por nenhum dos dois índices e não aparece nas tabelas do CPTEC, mas o RONI passa do limiar de La Niña em dois trimestres (DJF/2013 −0,55 e JFM/2013 −0,57). Ressalva: o RONI chega a −0,48 no início da janela (MJJ/2013), perto do limiar de La Niña (−0,5).
+**Resultado: Neutro → 2013/14.** É o único ano do período com estações em que nenhum trimestre passa de ±0,5 pelo RONI nem pelo ONI. 2012/13 também não tem episódio por nenhum dos dois índices e não aparece nas tabelas do CPTEC, mas o RONI passa do limiar de La Niña em dois trimestres (DJF/2013 −0,55 e JFM/2013 −0,57). Ressalva: o RONI chega a −0,48 no início da janela (MJJ/2013 e JJA/2013), perto do limiar de La Niña (−0,5).
 
 ### 6.5 Evento não usado: 2023/24
 
-2023/24 é um evento **intermediário**: moderado pelo RONI (1,42) e forte pelo ONI (1,99). Como o desenho usa apenas os extremos de cada classe, ele foi **excluído do estudo**, e os seus dados não foram mantidos. A diferença entre os índices nesse evento é a que a NOAA atribui à parcela de aquecimento geral do oceano: +1,5 °C no RONI contra +2,1 °C no ONI (NOAA/NWS, 2026b). Os valores da circular estão arredondados; nos arquivos trimestrais, os picos são 1,42 e 1,99, como na tabela acima.
+2023/24 é um evento **intermediário**: moderado pelo RONI (1,42) e forte pelo ONI (1,99). Como o desenho usa apenas os extremos de cada classe, ele foi **excluído do estudo**, e os seus dados não foram mantidos. A diferença entre os índices nesse evento é a que a NOAA atribui à parcela de aquecimento geral do oceano: +1,5 °C no RONI contra +2,1 °C no ONI (NOAA/NWS, 2026b). Os valores da circular diferem dos picos trimestrais dos arquivos (1,42 e 1,99, como na tabela acima); a circular não diz como chegou a eles.
 
 ### 6.6 La Niña (evento de contraste)
 
@@ -171,7 +171,7 @@ As janelas de 2009/10 e 2019/20 não estão na tabela: só o último trimestre d
 
 - É a La Niña com **o sinal mais forte de junho a novembro** pelos dois índices (média −1,39 no RONI e −1,24 no ONI), e a única, com 2022/23, em que os dois índices marcam La Niña nos 6 trimestres desses meses.
 - O pico é **forte** pela régua do estudo, nos dois índices (RONI −1,63; ONI −1,57). A tabela do CPTEC lista 2010-2011 como La Niña **moderada** (CPTEC/INPE, s.d.b). A diferença vem do cálculo próprio do CPTEC (seção 4). Como o evento entra como **contraste**, e não como classe de intensidade, o rótulo usado é só "La Niña".
-- É um episódio **isolado** dentro da sua janela: começa em AMJ/2010 e termina em AMJ/2011.
+- É um episódio **isolado** dentro da sua janela: começa em AMJ/2010, o último trimestre da janela anterior, e termina em AMJ/2011.
 
 **Por que não os outros:**
 
@@ -191,12 +191,12 @@ As janelas de 2009/10 e 2019/20 não estão na tabela: só o último trimestre d
 | Rótulo | Evento | Janela analisada | Pico do RONI | Pico do ONI | Tabela do CPTEC | Pasta |
 |---|---|---|---|---|---|---|
 | **Neutro** | 2013/14 | jun/2013 – mai/2014 | −0,48 a 0,15 (sem episódio) | −0,45 a 0,35 (sem episódio) | Não listado (neutro) | `dados_brutos/neutro/` |
-| **Fraco** | 2018/19 | jun/2018 – mai/2019 | 0,82 | 1,05 | Não cobre (a tabela termina em 2015-16) | `dados_brutos/fraco/` |
+| **Fraco** | 2018/19 | jun/2018 – mai/2019 | 0,82 | 1,05 | Não listado (o último El Niño da tabela é 2015-16) | `dados_brutos/fraco/` |
 | **Forte** | 2015/16 | jun/2015 – mai/2016 | 2,25 | 2,59 | **Forte** | `dados_brutos/forte/` |
 | **La Niña** (contraste) | 2010/11 | jun/2010 – mai/2011 | −1,63 | −1,57 | Moderada | `dados_brutos/la_nina/` |
 | *Em estudo* | 2026/27 | jun/2026 – mai/2027 | 2,15 até SON/2026 | 2,73 até SON/2026 | Não cobre | `dados_brutos/2026/` |
 
-**Robustez:** neutro e forte recebem o mesmo rótulo pelo RONI, pelo ONI e pela tabela do CPTEC. O fraco é fraco pelo RONI, mas moderado pelo ONI, com pico (1,05) logo acima do limite, e fica fora da tabela do CPTEC, que termina em 2015-16. A La Niña de 2010/11 é La Niña pelas três fontes; só a intensidade muda (forte pelos índices da NOAA com a régua do estudo, moderada pelo CPTEC), e ela não é usada como rótulo.
+**Robustez:** neutro e forte recebem o mesmo rótulo pelo RONI, pelo ONI e pela tabela do CPTEC. O fraco é fraco pelo RONI, mas moderado pelo ONI, com pico (1,05) logo acima do limite, e não aparece na tabela do CPTEC, cujo último El Niño listado é 2015-16. A La Niña de 2010/11 é La Niña pelas três fontes; só a intensidade muda (forte pelos índices da NOAA com a régua do estudo, moderada pelo CPTEC), e ela não é usada como rótulo.
 
 ### Situação de 2026/27 (acesso em 05/12/2026)
 

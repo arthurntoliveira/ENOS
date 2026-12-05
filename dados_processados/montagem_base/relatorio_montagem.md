@@ -100,7 +100,7 @@ Estação-mês marcados (lista completa em `pressao_marcados.csv`; todos os pare
 | A804 | SANTANA DO LIVRAMENTO | 2026/27 | todas as variáveis do mês | 6, 10, 11 | 7.78 | 5 |
 | A810 | SANTA ROSA | 2026/27 | todas as variáveis do mês | 9, 10, 11 | -5.75 | 5 |
 | A811 | CANGUCU | 2026/27 | só a pressão do mês | 6, 7 | -2.875 | 5 |
-| A819 | CASTRO | 2026/27 | todas as variáveis do mês | 8, 9, 10, 11 | -3.1500000000000004 | 7 |
+| A819 | CASTRO | 2026/27 | todas as variáveis do mês | 8, 9, 10, 11 | -3.15 | 7 |
 | A837 | SOLEDADE | 2026/27 | só a pressão do mês | 8, 9, 10, 11 | 2.65 | 12 |
 | A898 | CAMPOS NOVOS | 2026/27 | só a pressão do mês | 6, 7, 8, 9, 10, 11 | -23.7 | 12 |
 | B804 | LARANJEIRAS DO SUL | 2026/27 | todas as variáveis do mês | 8, 9, 10, 11 | -7.3 | 6 |

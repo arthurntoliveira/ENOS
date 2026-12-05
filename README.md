@@ -13,7 +13,8 @@ Este repositório reúne os dados originais, os scripts e a documentação de ca
 | 3. Limpeza | Concluída | [`docs/03_limpeza/LIMPEZA.md`](docs/03_limpeza/LIMPEZA.md) |
 | 4. Montagem da base | Concluída | [`docs/04_montagem_base/MONTAGEM_BASE.md`](docs/04_montagem_base/MONTAGEM_BASE.md) |
 | 5. Limpeza para o ReduzLab | Concluída | [`docs/05_limpeza_reduzlab/LIMPEZA_REDUZLAB.md`](docs/05_limpeza_reduzlab/LIMPEZA_REDUZLAB.md) |
-| 6. Análise (redução de dimensionalidade e interpretação) | **Em andamento** | métodos definidos (PCA e Isomap; etapa 5, seção 6.3); gráficos da versão completa gerados em 05/12/2026 (`graficos/`); falta a versão mesmas estações |
+| 6. Distância entre centroides (teste estatístico e gráficos) | Concluída | [`docs/06_distancia_centroides/DISTANCIA_CENTROIDES.md`](docs/06_distancia_centroides/DISTANCIA_CENTROIDES.md) |
+| 7. Análise (redução de dimensionalidade e interpretação) | **Em andamento** | métodos definidos (PCA e Isomap; etapa 5, seção 6.3); gráficos da versão completa gerados em 05/12/2026 (`graficos/`); falta a versão mesmas estações |
 
 Os dados de 2026 vão até **30/11/2026**, o último mês publicado pelo INMET na data do download (05/12/2026). Por isso, a comparação com os outros eventos usa, por enquanto, **só os meses de junho a novembro**.
 
@@ -44,14 +45,18 @@ ENOS/
 ├── scripts/                  um script por etapa de processamento
 │   ├── limpeza.py            etapa 3
 │   ├── montagem_base.py      etapa 4
-│   └── limpeza_reduzlab.py   etapa 5
+│   ├── limpeza_reduzlab.py   etapa 5
+│   ├── distancia_centroides.py  etapa 6 (números)
+│   └── graficos_distancia.py    etapa 6 (gráficos)
 ├── graficos/                 gráficos do ReduzLab (PCA.html e ISOMAP.html, versão completa)
+│   └── distancia_centroides/ gráficos da etapa 6 (PNG e PDF)
 ├── dados_processados/        tudo o que os scripts geram (pode ser apagado e refeito)
 │   ├── limpeza/              base diária limpa, valores removidos e relatório
 │   ├── montagem_base/        base mensal de anomalias (base_analise.csv) e relatório
-│   └── limpeza_reduzlab/     arquivos de entrada do ReduzLab
+│   ├── limpeza_reduzlab/     arquivos de entrada do ReduzLab
+│   └── distancia_centroides/ distâncias entre temporadas, testes de permutação e relatório
 └── docs/                     documentação de cada etapa e referências
-    ├── 01_classificacao/ … 05_limpeza_reduzlab/
+    ├── 01_classificacao/ … 06_distancia_centroides/
     └── referencias/          uma pasta por referência citada, com um FONTE.md e o PDF quando disponível
 ```
 
@@ -79,8 +84,10 @@ Os comandos são executados a partir da pasta `ENOS/`. Cada script lê as saída
 | Ordem | Comando | O que faz | Tempo aproximado |
 |---|---|---|---|
 | 1 | `python scripts/limpeza.py` | Dados horários do INMET → base diária limpa (etapa 3) | 2 a 3 min |
-| 2 | `python scripts/montagem_base.py` | Base diária → tabela mensal de anomalias (etapa 4) | 15 s |
+| 2 | `python scripts/montagem_base.py` | Base diária → tabela mensal de anomalias (etapa 4) | 15 a 20 s |
 | 3 | `python scripts/limpeza_reduzlab.py` | Tabela mensal → arquivos de entrada do ReduzLab (etapa 5) | 1 s |
+| 4 | `python scripts/distancia_centroides.py` | Entradas do ReduzLab → distância de 2026/27 a cada temporada, com testes (etapa 6) | 2 s |
+| 5 | `python scripts/graficos_distancia.py` | Números da etapa 6 → 4 gráficos em `graficos/distancia_centroides/` (PNG e PDF) | 10 s |
 
 Ao terminar, cada script mostra um resumo na tela. Os números esperados são:
 
@@ -89,11 +96,14 @@ limpeza.py           821 arquivos | 25393 valores horários removidos | 147658 l
 montagem_base.py     4950 estação-mês | 3337 válidos | 425 normais | 1689 linhas na base de análise
 limpeza_reduzlab.py  entrada_reduzlab.csv: 819 linhas, 56 estações
                      entrada_reduzlab_mesmas_estacoes.csv: 280 linhas, 24 estações
+distancia_centroides.py  completa: 819 linhas | distância de 2026/27: neutro 1.422 | fraco 0.752 | forte 1.209 | la nina 1.911
+                         mesmas_estacoes: 280 linhas | distância de 2026/27: neutro 1.326 | fraco 0.640 | forte 1.127 | la nina 2.045
+graficos_distancia.py    4 gráficos (PNG e PDF) -> .../graficos/distancia_centroides
 ```
 
-Os relatórios `dados_processados/limpeza/relatorio_limpeza.md` e `dados_processados/montagem_base/relatorio_montagem.md` são gerados pelos próprios scripts e trazem as contagens detalhadas. O `limpeza_reduzlab.py` também mostra as linhas por classe, as estações por UF e as linhas por mês (etapa 5, seção 5.3).
+Os relatórios `dados_processados/limpeza/relatorio_limpeza.md` e `dados_processados/montagem_base/relatorio_montagem.md` são gerados pelos próprios scripts e trazem as contagens detalhadas. O `limpeza_reduzlab.py` também mostra as linhas por classe, as estações por UF e as linhas por mês (etapa 5, seção 5.3). O `distancia_centroides.py` grava `dados_processados/distancia_centroides/relatorio_distancias.md`, com todas as distâncias, testes e intervalos (etapa 6, seção 11); os sorteios usam semente fixa, e duas rodadas seguidas dão arquivos idênticos byte a byte. O `graficos_distancia.py` desenha esses números em 4 gráficos (etapa 6, seção 13).
 
-**Conferência feita em 05/12/2026, com os dados até 30/11/2026:** os três scripts foram rodados numa cópia de `dados_brutos/` e `scripts/`, com Python 3.13 e um ambiente que só tinha pandas 2.3.2 e numpy 2.3.2 (e as dependências deles). Os 13 arquivos de `dados_processados/` saíram idênticos byte a byte aos deste repositório. Conferências anteriores, com os dados até 31/10/2026: em 02/12/2026 (cópia limpa) e em 04/12/2026 (cópia limpa do último commit), sempre com só o `requirements.txt` instalado; os arquivos também saíram idênticos.
+**Conferência feita em 05/12/2026, com os dados até 30/11/2026:** os cinco scripts foram rodados numa cópia de `dados_brutos/` e `scripts/`, com Python 3.13 e um ambiente com só o `requirements.txt` instalado (pandas 2.3.2, numpy 2.3.2 e matplotlib 3.11.2, e as dependências deles). Os 18 arquivos de `dados_processados/` e os 8 gráficos de `graficos/distancia_centroides/` saíram idênticos byte a byte aos deste repositório. Conferências anteriores, com os dados até 31/10/2026: em 02/12/2026 (cópia limpa) e em 04/12/2026 (cópia limpa do último commit), sempre com só o `requirements.txt` instalado; os arquivos também saíram idênticos.
 
 **Observação sobre fim de linha:** no Windows, o pandas grava os CSVs com fim de linha CRLF; no Linux e no macOS, com LF. Ao comparar arquivos gerados em sistemas diferentes, compare o conteúdo, e não os bytes. O `.gitattributes` impede o git de converter o fim de linha, para que os dados brutos continuem idênticos aos originais (e o SHA-256 de `dados_brutos/FONTES.md` continue conferindo).
 
@@ -124,7 +134,7 @@ Hoje os dados vão até novembro de 2026. Para incluir dezembro em diante:
 
 1. Baixar o `.zip` de 2026 em <https://portal.inmet.gov.br/dadoshistoricos> e substituir os arquivos `INMET_S_*` de `dados_brutos/2026/` (guardando a versão anterior; o nome dos arquivos muda com a data final). Atualizar a data em `dados_brutos/FONTES.md`. A partir de janeiro de 2027, os arquivos vêm no `.zip` de 2027 e também ficam dentro de `dados_brutos/2026/`, a pasta do evento 2026/27 (a janela do evento vai até 31/05/2027 nos scripts), sem substituir os de 2026.
 2. Se houver, atualizar também o RONI e o ONI em `dados_brutos/indices_enos/` (e o SHA-256 em `FONTES.md`).
-3. Rodar os três scripts na ordem acima. Os meses novos entram sozinhos na base e nos arquivos do ReduzLab (como aconteceu com novembro de 2026, incluído em 05/12/2026).
+3. Rodar os cinco scripts na ordem acima. Os meses novos entram sozinhos na base e nos arquivos do ReduzLab (como aconteceu com novembro de 2026, incluído em 05/12/2026).
 4. Atualizar os números deste README e dos documentos das etapas, e refazer os gráficos.
 
 ## Fontes dos dados
@@ -132,4 +142,4 @@ Hoje os dados vão até novembro de 2026. Para incluir dezembro em diante:
 - **INSTITUTO NACIONAL DE METEOROLOGIA (INMET).** *Dados históricos anuais das estações automáticas*. <https://portal.inmet.gov.br/dadoshistoricos>. Data de referência do download: 17 nov. 2026 (2013 a 2016, 2018 e 2019), 02 dez. 2026 (2010 e 2011) e 05 dez. 2026 (2026).
 - **NOAA/CPC.** *RONI.ascii.txt* e *oni.ascii.txt*. <https://www.cpc.ncep.noaa.gov/data/indices/>. Acesso em: 05 dez. 2026 (dados até SON/2026).
 
-Detalhes, SHA-256 e formato: [`dados_brutos/FONTES.md`](dados_brutos/FONTES.md). As demais referências (NOAA, CPTEC/INPE, OMM, Andrade et al., 2025, L'Heureux et al., 2024) estão em [`docs/referencias/`](docs/referencias/README.md), cada uma com o endereço exato, a data de acesso e os trechos usados. A referência sobre o t-SNE e o Isomap (van der Maaten e Hinton, 2008) e o código do ReduzLab estão citados na etapa 5, seção 12.
+Detalhes, SHA-256 e formato: [`dados_brutos/FONTES.md`](dados_brutos/FONTES.md). As demais referências (NOAA, CPTEC/INPE, OMM, Andrade et al., 2025, L'Heureux et al., 2024) estão em [`docs/referencias/`](docs/referencias/README.md), cada uma com o endereço exato, a data de acesso e os trechos usados. A referência sobre o t-SNE e o Isomap (van der Maaten e Hinton, 2008) e o código do ReduzLab estão citados na etapa 5, seção 12. As referências dos métodos estatísticos da etapa 6 (Anderson, 2001; Wilks, 1997; Livezey e Chen, 1983; Phipson e Smyth, 2010; Holm, 1979; Efron e Tibshirani, 1993) também estão em `docs/referencias/`.

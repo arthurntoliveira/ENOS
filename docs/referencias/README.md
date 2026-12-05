@@ -17,6 +17,12 @@ Cada referência tem **uma pasta** com:
 | `Zahumensky_2004_WMO_QC_Estacoes_Automaticas/` | Zahumenský (2004), OMM. Controle de qualidade de estações automáticas | 3 | Sim |
 | `Andrade_et_al_2025_Controle_Qualidade_INMET/` | Andrade et al. (2025). Controle de qualidade dos dados do INMET | 3 e 4 | Sim |
 | `WMO_1989_TD341_Normais_Mensais/` | OMM (1989), WMO-TD/No. 341. Cálculo de valores mensais e normais | 4 | Sim |
+| `Anderson_2001_PERMANOVA_Austral_Ecology/` | Anderson (2001). Análise de variância multivariada não paramétrica por permutação | 6 | **Não** (só o resumo foi lido) |
+| `Wilks_1997_Testes_Reamostragem_Journal_of_Climate/` | Wilks (1997). Testes de reamostragem para campos autocorrelacionados | 6 | **Não** (só o resumo foi lido) |
+| `Livezey_Chen_1983_Significancia_de_Campo_MWR/` | Livezey e Chen (1983). Significância de campo e dependência entre estações | 6 | **Não** (só o resumo foi lido) |
+| `Phipson_Smyth_2010_P_valores_de_Permutacao/` | Phipson e Smyth (2010). Cálculo do p-valor de permutação | 6 | **Não** (só o resumo foi lido) |
+| `Holm_1979_Testes_Multiplos_Scand_J_Stat/` | Holm (1979). Correção para comparações múltiplas | 6 | **Não** (só o resumo foi lido) |
+| `Efron_Tibshirani_1993_Bootstrap/` | Efron e Tibshirani (1993). Livro sobre o bootstrap | 6 | **Não** (só os dados bibliográficos foram conferidos) |
 
 ## Fontes de dados
 

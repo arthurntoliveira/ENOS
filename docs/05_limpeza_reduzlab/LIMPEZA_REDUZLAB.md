@@ -3,7 +3,7 @@
 > Transforma a base final da etapa 4 (`base_analise.csv`) nos **arquivos de entrada** do ReduzLab, a plataforma de redução de dimensionalidade usada no estudo.
 > Nenhum valor é recalculado nem alterado: esta etapa só **escolhe colunas e linhas**.
 > Script: `scripts/limpeza_reduzlab.py`. Saídas: `dados_processados/limpeza_reduzlab/`.
-> Esta etapa só **prepara** os dados. A análise propriamente dita (rodar a redução de dimensionalidade e interpretar os gráficos) fica para a etapa seguinte; as seções 6 e 11 registram o que ela precisa respeitar.
+> Esta etapa só **prepara** os dados. A análise propriamente dita (rodar a redução de dimensionalidade e interpretar os gráficos) fica para a etapa 7 (análise dos resultados); a distância numérica entre as temporadas, com testes estatísticos, está na etapa 6 (`docs/06_distancia_centroides/`); as seções 6 e 11 registram o que ela precisa respeitar.
 > Números deste documento: dados de 2026 até 30/11/2026 (download de 05/12/2026).
 
 ---
@@ -201,7 +201,7 @@ As duas últimas conferências foram feitas fora do repositório, chamando as fu
 | `entrada_reduzlab.csv` | Versão completa: 819 linhas × 6 colunas |
 | `entrada_reduzlab_mesmas_estacoes.csv` | Versão com as mesmas estações e meses nos 5 eventos: 280 linhas × 6 colunas |
 
-Formato: CSV separado por vírgula, ponto como separador decimal, primeira linha com o nome das colunas. É o formato que o ReduzLab lê (`pd.read_csv` com as opções padrão).
+Formato: CSV separado por vírgula, ponto como separador decimal, primeira linha com o nome das colunas. É o formato que o ReduzLab lê (`pd.read_csv` com as opções padrão, em `app/utils/data_preview.py`).
 
 ## 10. Como reproduzir
 
@@ -217,7 +217,7 @@ Requer Python 3 com `pandas`. Lê `dados_processados/montagem_base/base_analise.
 
 **Inclusão de novembro de 2026 (05/12/2026):** o script não mudou. Novembro entrou sozinho pela coluna `comparavel_2026` (seção 4). A versão completa passou de 638 para 819 linhas e a mesmas estações, de 180 para 280.
 
-## 11. Cuidados para a interpretação (etapa seguinte)
+## 11. Cuidados para a interpretação (etapa 7)
 
 1. **Os pontos não são independentes.** A mesma estação aparece em vários eventos, e estações vizinhas sofrem o mesmo tempo. Uma nuvem com 198 pontos não equivale a 198 observações independentes. A comparação deve ser lida pelo **posicionamento dos grupos**, e não pela quantidade de pontos.
 2. **2026/27 tem poucos pontos** (72) e está concentrado no RS. Por isso a versão mesmas estações deve sempre ser comparada com a completa (seção 5.1).
@@ -230,4 +230,4 @@ Requer Python 3 com `pandas`. Lê `dados_processados/montagem_base/base_analise.
 ## 12. Referências
 
 - VAN DER MAATEN, L.; HINTON, G. Visualizing Data using t-SNE. *Journal of Machine Learning Research*, v. 9, p. 2579–2605, 2008. Usada na seção 6.3: p. 2580 e 2598 (o t-SNE privilegia a estrutura local) e p. 2597 (o Isomap modela principalmente as grandes distâncias geodésicas).
-- GOMES, J. V. da C. *ReduzLab*. Código-fonte, commit `e3c10a8`. <https://github.com/joao-victor-costa-gomes/ReduzLab>. Arquivos consultados: `app/core/data_processor.py`, `app/utils/data_validator.py`, `app/utils/form_validator.py`, `app/algorithms/pca.py`, `app/algorithms/isomap.py`, `app/algorithms/kpca.py`, `app/core/visualizer.py` e os formulários em `app/templates/`.
+- GOMES, J. V. da C. *ReduzLab*. Código-fonte, commit `e3c10a8`. <https://github.com/joao-victor-costa-gomes/ReduzLab>. Arquivos consultados: `app/core/data_processor.py`, `app/utils/data_validator.py`, `app/utils/form_validator.py`, `app/algorithms/pca.py`, `app/algorithms/isomap.py`, `app/algorithms/kpca.py`, `app/core/visualizer.py`, `app/utils/data_preview.py` e os formulários em `app/templates/`.

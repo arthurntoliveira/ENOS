@@ -3,6 +3,8 @@
 Documentação completa: docs/04_montagem_base/MONTAGEM_BASE.md
 
 O que faz:
+  0. Confere a pressão de cada estação-mês contra as vizinhas (até 150 km). Nos meses marcados, sai só
+     a pressão (sensor com defeito) ou, se o cabeçalho mostra que a estação mudou de lugar, o mês inteiro.
   1. Completa o calendário de cada estação na janela de cada evento (dia sem linha = dia sem medição).
   2. Calcula o valor mensal de cada variável pela média dos dias medidos, com a "regra 3/5" da OMM
      (WMO/TD-No. 341, 1989): o mês não é calculado se faltarem mais de 5 dias no total
@@ -22,6 +24,8 @@ Grava em <ENOS>/dados_processados/montagem_base:
     mensal_completo.csv     todos os meses de todas as estações, válidos ou não, com contagem de falhas
     normais_referencia.csv  normal de cada estação e mês do ano (média dos 3 eventos de referência)
     estacoes.csv            metadados de cada estação em cada evento e diferenças entre eventos
+    pressao_pares.csv       comparações de pressão entre estações vizinhas, por mês
+    pressao_marcados.csv    estações-mês marcadas pela conferência da pressão e o que saiu de cada uma
     relatorio_montagem.md   contagens geradas automaticamente
 """
 from pathlib import Path
@@ -295,7 +299,7 @@ def relatorio(m, n, base, est, marcados, pares):
     if len(marcados):
         mk = (marcados.assign(estacao=marcados.codigo.map(nome_est))
               .groupby(["codigo", "estacao", "evento", "removido"])
-              .agg(meses=("mes", lambda s: ", ".join(map(str, s))), desvio_mediano_hpa=("desvio_hpa", "median"),
+              .agg(meses=("mes", lambda s: ", ".join(map(str, s))), desvio_mediano_hpa=("desvio_hpa", lambda s: round(s.median(), 3)),
                    pares=("pares", "max"))
               .reset_index().sort_values(["evento", "codigo"]))
     else:

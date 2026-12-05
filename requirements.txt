@@ -1,5 +1,8 @@
-# Dependências para reproduzir as etapas 3 a 5 (scripts/limpeza.py, scripts/montagem_base.py e
-# scripts/limpeza_reduzlab.py). Versões exatas usadas para gerar os arquivos de dados_processados/.
+# Dependências para reproduzir as etapas 3 a 6 (scripts/limpeza.py, scripts/montagem_base.py,
+# scripts/limpeza_reduzlab.py, scripts/distancia_centroides.py e scripts/graficos_distancia.py).
+# Versões exatas usadas para gerar os arquivos de dados_processados/ e graficos/distancia_centroides/.
 # Python usado: 3.13.
 pandas==2.3.2
 numpy==2.3.2
+# Só para os gráficos da etapa 6 (scripts/graficos_distancia.py):
+matplotlib==3.11.2

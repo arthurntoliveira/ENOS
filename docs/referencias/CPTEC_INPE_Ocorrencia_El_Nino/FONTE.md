@@ -41,5 +41,5 @@ CENTRO DE PREVISÃO DE TEMPO E ESTUDOS CLIMÁTICOS (CPTEC/INPE). *Ocorrência do
 
 ## Observações
 
-- A tabela termina em **2015-2016**, apesar de o arquivo ter sido gerado em dezembro de 2024. Por isso ela não classifica 2018/19 nem 2026/27 (etapa 1, seção 4).
+- O último El Niño listado é **2015-2016**, apesar de o arquivo ter sido gerado em dezembro de 2024 (o PDF não informa o período coberto). Por isso ela não classifica 2018/19 nem 2026/27 (etapa 1, seção 4).
 - A cor de cada ano indica a classe (forte, moderado ou fraco). No texto extraído do PDF a cor se perde. A classe de 2015-2016 foi lida na imagem da tabela.

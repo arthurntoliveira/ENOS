@@ -23,7 +23,7 @@ Por isso:
 
 1. **Nenhum valor é inventado.** Não há interpolação nem preenchimento de falhas.
 2. **Um valor reprovado vira ausente**, e **cada valor removido fica registrado** (`valores_removidos.csv`) com estação, hora, valor original e regra. Qualquer remoção pode ser auditada e desfeita.
-3. As regras foram definidas **depois** de olhar os dados (seção 2), com limites tirados da literatura (seção 10) e conferidos em exemplos reais.
+3. As regras foram definidas **depois** de olhar os dados (seção 2), com limites tirados da literatura (seção 10) quando ela os dá, ou escolhidos pelo estudo (R3, R4, R5 e parte da R6 e da R7; seção 3), e conferidos em exemplos reais.
 
 ## 2. Diagnóstico feito antes de definir as regras
 
@@ -73,7 +73,7 @@ A La Niña tem mais chuva removida pela R7 que os outros eventos porque **6 esta
 Quando um limite vem da literatura, a fonte é citada com a página. Quando não há fonte (R3, R4, R5 e parte da R6 e da R7), o limite é uma **escolha deste estudo**, justificada pelo diagnóstico da seção 2 e por exemplos reais.
 
 - **R1:** limites de plausibilidade da OMM para estações automáticas (Zahumenský, 2004, p. 6). Nenhum valor da base passou deles (a umidade chega a 100 %, o próprio limite; as outras variáveis ficam longe): a regra existe para garantir, não para remover.
-- **R2:** impossibilidade física. A OMM recomenda testes de consistência interna entre variáveis (Zahumenský, 2004, p. 7), e Andrade et al. (2025, p. 6, Tabela 6) marcam Tmáx < Tmín no mesmo dia.
+- **R2:** impossibilidade física. A OMM recomenda testes de consistência interna entre variáveis (Zahumenský, 2004, p. 7–8), e Andrade et al. (2025, p. 5–6, Tabela 6) marcam Tmáx < Tmín no mesmo dia.
 - **R3:** saltos reais de 9–10 °C acontecem (frentes de tempestade), mas a temperatura **não volta** ao valor anterior na hora seguinte. O pico que "vai e volta" em 1 a 3 h, com as horas vizinhas concordando entre si, é leitura espúria. A umidade **não** passa por esta regra, porque chuva forte pode fazer a umidade subir e descer muito rápido.
 - **R4:** o diagnóstico mostrou zeros exatos isolados no meio de valores de 6 a 20 °C. Zeros com vizinhos perto de 0 °C (madrugadas de inverno) **não** são tocados.
 - **R5:** três sensores independentes não ficam idênticos por 6 horas ao mesmo tempo. Os 35 blocos encontrados (de 6 a 23 h) são todos de 2026, e a maioria (24) termina exatamente às 00 UTC, o que sugere falha no registro do dia. A chuva desses blocos foi **mantida**: o pluviômetro continuou registrando chuva (até 37 mm em um bloco), então funcionava.
@@ -94,13 +94,13 @@ Menos de 0,4 % da chuva e no máximo 0,02 % de cada uma das outras variáveis fo
 
 ### Verificado e deliberadamente **não** removido
 
-- **Grande variação de temperatura dentro da mesma hora** (Tmáx − Tmín > 8 °C; 1 745 horas nas janelas de 2013 a 2026 e 298 na da La Niña): concentra-se em tardes de verão e coincide com quedas bruscas, típicas de frente de tempestade. Na La Niña, as horas se espalham por 70 estações (nenhuma com mais de 11 horas), e a maioria cai entre 17 e 20 UTC (202 das 298) e de novembro a janeiro (188).
+- **Grande variação de temperatura dentro da mesma hora** (Tmáx − Tmín > 8 °C; 1 745 horas nos dados brutos das janelas de 2013 a 2026 e 298 na da La Niña; nenhuma regra trata esse caso, mas 9 das 1 745 horas perderam Tmáx ou Tmín por outras regras, R3 ou R6): concentra-se em tardes de verão e coincide com quedas bruscas, típicas de frente de tempestade. Na La Niña, as horas se espalham por 70 estações (nenhuma com mais de 11 horas), e a maioria cai entre 17 e 20 UTC (202 das 298) e de novembro a janeiro (188).
 - **Saltos de umidade de 40–50 pontos em uma hora**: acompanham as quedas de temperatura das tempestades.
-- **Temperaturas extremas** (Tmáx ou temperatura do ar > 40 °C em 105 horas nos arquivos de 2013 a 2026; umidade < 15 % em 1 112 horas). Nos arquivos de 2013 a 2019 (84 horas), a maior parte vem com ar seco (umidade mediana de 29 %), como se espera do calor real; as exceções com umidade alta (47 a 78 %) são de Colombo (seção 9) e de Rancho Queimado (A870, SC) em nov–dez/2019, fora da janela do evento fraco. Nos de 2026, as **21 horas** são de três estações (Cruz Alta, Lavras do Sul e Santa Rosa, RS) e **não** são calor real: ver seção 9. Na janela da La Niña, umidade < 15 % em 233 horas.
+- **Temperaturas extremas** (Tmáx ou temperatura do ar > 40 °C em 105 horas nos arquivos brutos de 2013 a 2026, uma delas, de Cruz Alta, removida pela R3; umidade < 15 % em 1 112 horas). Nos arquivos de 2013 a 2019 (84 horas), a maior parte vem com ar seco (umidade mediana de 29 %), como se espera do calor real; as exceções com umidade alta (47 a 78 %) são de Colombo (seção 9) e de Rancho Queimado (A870, SC) em nov–dez/2019, fora da janela do evento fraco. Nos de 2026, as **21 horas** são de três estações (Cruz Alta, Lavras do Sul e Santa Rosa, RS) e **não** são calor real: ver seção 9. Na janela da La Niña, umidade < 15 % em 233 horas.
 - **Chuva > 50 mm/h** (79 horas nos arquivos de 2013 a 2026, 46 delas dentro das janelas, e 7 na janela da La Niña): dentro do observado em tempestades no Sul. O máximo é 94,4 mm/h (88,2 dentro das janelas), abaixo do limite da OMM.
 - **Rio do Campo (A861, SC), abril de 2011**: o sensor de temperatura registrou valores impossíveis, como Tmín de 44,9 °C numa tarde e Tmáx de −9,6 °C às 9 h locais, intercalados com horas vazias. Nenhuma regra horária os pega, porque não são picos isolados nem passam dos limites físicos. **Mesmo assim, não chegam à base:** em todos esses dias a estação tem menos de 20 horas de temperatura, e a regra de completude (seção 4) deixa o dia ausente. Conferido dia a dia de 25/03 a 30/04/2011.
 - **Estação JOIA (B835)**: a pressão fica, em mediana, 38 hPa abaixo do esperado pela altitude informada. Provável erro na altitude do cabeçalho, não na medição. Como a pressão vai ser comparada entre eventos **da mesma estação**, isso não afeta o estudo. A estação é nova (2026) e fica registrada para a etapa 4.
-- **Bom Jardim da Serra – Morro da Igreja (A845), out–nov/2014**: temperatura do ar presa em 0,0 em 82 horas, entre 15/10 e 23/11/2014, e Tmín alternando entre 0,0 e valores negativos (ex.: −4,7 °C). É defeito, mas está **fora** de todas as janelas dos eventos (a janela neutra termina em maio de 2014), então não entra na base.
+- **Bom Jardim da Serra – Morro da Igreja (A845), out–nov/2014**: temperatura do ar presa em 0,0 em 82 horas, entre 15/10 e 23/11/2014 (e em mais 21 horas de 4 a 6/12/2014, 103 no total), e Tmín alternando entre 0,0 e valores negativos (ex.: −4,7 °C). É defeito, mas está **fora** de todas as janelas dos eventos (a janela neutra termina em maio de 2014), então não entra na base.
 
 ## 4. Montagem dos dias
 
@@ -174,7 +174,7 @@ O último dia de 2026 (30/11) tem a chuva ausente por construção: as horas que
 | `precip_mm`, `tmax_c`, `tmin_c`, `ur_pct`, `pressao_hpa` | as 5 variáveis diárias (vazio = ausente) |
 | `n_precip`, `n_tmax`, `n_tmin`, `n_ur`, `n_pressao` | horas válidas usadas em cada variável |
 
-### Dias-estação com valor válido
+### Dias-estação na base diária
 
 | Evento | Estações | Dias-estação | Chuva | Tmáx | Tmín | Umidade | Pressão |
 |---|---|---|---|---|---|---|---|
@@ -183,6 +183,8 @@ O último dia de 2026 (30/11) tem a chuva ausente por construção: as horas que
 | 2015/16 | 86 | 30 134 | 24 130 | 26 567 | 26 564 | 25 961 | 26 639 |
 | 2018/19 | 94 | 33 426 | 29 020 | 30 434 | 30 437 | 28 358 | 30 496 |
 | 2026/27 | 147 | 26 901 | 14 726 | 18 574 | 18 687 | 17 801 | 18 899 |
+
+"Estações" e "Dias-estação" contam todas as linhas da base diária, inclusive as que não têm nenhuma variável válida; as colunas das variáveis contam só os dias com valor válido. Estações com pelo menos um dia válido: 78, 81, 83, 92 e 140. As que só têm linhas vazias são A804 em 2015/16; A870 e B806 em 2015/16, cujos arquivos começam em 31/05/2016 e 01/06/2016 e entram só pelas horas de 00 a 02 UTC, que no horário local caem no dia anterior (2 e 1 linhas); A825 e A847 em 2018/19; e 7 estações em 2026/27 (A816, A817, A824, A846, A857, A858 e B857).
 
 Em 2026/27 a proporção é menor por causa das estações vazias e da falha de julho já descritas na etapa 2 (seções 5.2 e 5.3). A limpeza **não** decide o que fazer com elas; isso é seleção de estações, tema da etapa 4.
 
@@ -212,9 +214,9 @@ Requer Python 3 com `pandas` e `numpy`. O script lê `dados_brutos/` e reescreve
 
 - As regras são **automáticas**. Andrade et al. (2025, p. 10) recomendam uma inspeção visual final das séries, que ainda pode encontrar erros sutis.
 - A R7 depende de vizinhas: uma estação isolada com pluviômetro parado não é detectada (**139** das 413 sequências, 109 nos arquivos de 2013 a 2026 e 30 nos da La Niña, não tinham nenhuma vizinha com dados suficientes para comparar e foram mantidas).
-- **Erro contínuo de temperatura não é detectado.** As regras pegam picos, zeros, repetições e travamentos, mas não um sensor que mede errado de forma contínua. Exemplo: Colombo (B806, PR) tem Tmáx diária de até 44,7 °C em fevereiro de 2019, e a média do mês ficou 6,6 °C acima da de Curitiba, a vizinha. Esses valores continuam na base diária. **Não afetam a análise:** Colombo não tem histórico nos três eventos de referência e por isso não entra na base final (etapa 4). A verificação espacial da etapa 4 para as outras variáveis (limitação 4 daquele documento) também não achou nenhum defeito comprovado entre as estações que entram na base.
+- **Erro contínuo de temperatura não é detectado.** As regras pegam picos, zeros, repetições e travamentos, mas não um sensor que mede errado de forma contínua. Exemplo: Colombo (B806, PR) tem Tmáx diária de até 44,7 °C em fevereiro de 2019, e a média do mês ficou 6,6 °C acima da de Curitiba, a vizinha. Esses valores continuam na base diária. **Não afetam a análise:** Colombo não tem dados nos três eventos de referência (só em 2018/19), então não tem normal e por isso não entra na base final (etapa 4). A verificação espacial da etapa 4 para as outras variáveis (limitação 4 daquele documento) também não achou nenhum defeito comprovado entre as estações que entram na base.
 - **Leituras erráticas que duram mais de 3 horas também passam**, porque a R3 só pega picos de até 3 h. Exemplo, nos dados de novembro de 2026: Cruz Alta (A853, RS) tem horas em que a temperatura salta de cerca de 25 °C para mais de 40 °C e volta (ex.: 10/11, das 13h às 16h locais), e 16 horas de pressão acima de 1 000 hPa (8 continuam depois da limpeza), numa estação cuja pressão horária de novembro tem mediana de 965 hPa. Na base diária, a Tmáx dela chega a 41,0, 44,5, 44,2 e 42,4 °C em 6, 10, 15 e 16/11, enquanto Cruz Alta – Centro (B833), a 6 km, marcou 31,8, 28,0, 32,9 e 34,0 °C. Lavras do Sul (B853) e Santa Rosa (A810) também têm horas com temperatura do ar acima de 40 °C incompatíveis com calor real (ex.: Santa Rosa, 42,4 °C à meia-noite local com umidade de 100 %), mas sem Tmáx válida nessas horas. **Não afetam a análise:** nenhuma das três estações entra na base final de 2026 (etapa 4).
-- Não foram aplicados os testes **espaciais** de Andrade et al. (2025, p. 6–8), de regressão e de corroboração de anomalias entre vizinhas. A corroboração compara cada dia com a média de longo prazo da estação para aquela época do ano, calculada com todos os anos da série, e este estudo tem só um ano por evento. Para a **pressão**, que é a variável mais sensível a sensores desregulados, a etapa 4 faz uma conferência própria entre vizinhas (`docs/04_montagem_base/MONTAGEM_BASE.md`, seção 4).
+- Não foram aplicados os testes **espaciais** de Andrade et al. (2025, p. 6–8), de regressão e de corroboração de anomalias entre vizinhas. A corroboração compara cada dia com a média de longo prazo da estação para aquela época do ano (janela de 31 dias), e este estudo tem só um ano por evento, sem série longa para essa média. A regressão entre vizinhas também não foi aplicada: para a pressão, a etapa 4 usa uma conferência mais simples, entre pares de vizinhas; para as outras variáveis, as diferenças entre vizinhas são conferidas na etapa 4 (limitação 4). Para a **pressão**, que é a variável mais sensível a sensores desregulados, a etapa 4 faz uma conferência própria entre vizinhas (`docs/04_montagem_base/MONTAGEM_BASE.md`, seção 4).
 - A temperatura do ar (bulbo seco) foi lida só como apoio da R5; ela não está entre as variáveis do estudo.
 
 ## 10. Referências
