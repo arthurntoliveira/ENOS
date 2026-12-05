@@ -10,7 +10,7 @@ Por que este script existe:
 
 O que faz:
   1. Lê a base final da etapa 4.
-  2. Mantém só os meses em que 2026/27 tem dados (comparavel_2026 = True; hoje, junho a outubro).
+  2. Mantém só os meses em que 2026/27 tem dados (comparavel_2026 = True; em 05/12/2026, junho a novembro).
   3. Versão completa: todas as estações desses meses.
   4. Versão "mesmas estações": só as combinações estação + mês que existem em TODOS os eventos
      (os 3 de referência, a La Niña e 2026/27). Assim os eventos têm exatamente a mesma

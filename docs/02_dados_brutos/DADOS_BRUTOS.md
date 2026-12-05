@@ -17,8 +17,28 @@
 
 1. No portal <https://portal.inmet.gov.br/dadoshistoricos>, baixar o arquivo `.zip` de cada ano: 2010, 2011, 2013, 2014, 2015, 2016, 2018, 2019 e 2026.
 2. Do `.zip`, copiar **apenas os arquivos da Região Sul** (nome começando por `INMET_S_`, que abrange PR, SC e RS) para a pasta do evento correspondente, **sem renomear nem editar**.
-3. **Data de referência do download: 17/11/2026** para os arquivos de 2013, 2014, 2015, 2016, 2018, 2019 e 2026. Alguns arquivos foram baixados antes dessa data, mas o portal não havia publicado atualizações até lá. Os arquivos de **2010 e 2011** (La Niña, incluída depois; etapa 1, seção 6.6) foram baixados pela equipe em **02/12/2026**.
-4. O arquivo de 2026 vai até **31/10/2026**, o último mês publicado pelo INMET na data do download.
+3. **Datas de referência do download:**
+   - **17/11/2026** para os arquivos de 2013, 2014, 2015, 2016, 2018 e 2019. Alguns arquivos foram baixados antes dessa data, mas o portal não havia publicado atualizações até lá.
+   - **02/12/2026** para os arquivos de **2010 e 2011** (La Niña, incluída depois; etapa 1, seção 6.6), baixados pela equipe.
+   - **05/12/2026** para os arquivos de **2026**. Eles substituíram a versão baixada em 17/11/2026, que ia só até 31/10/2026 (ver "Atualização de 05/12/2026", abaixo).
+4. Os arquivos de 2026 vão até **30/11/2026**, o último mês publicado pelo INMET na data do download.
+
+### Atualização de 05/12/2026
+
+Em 05/12/2026, a equipe baixou de novo o `.zip` de 2026 e substituiu os 147 arquivos de `dados_brutos/2026/`. Os novos vão até **30/11/2026** (antes, 31/10/2026; o nome passou a terminar em `_A_30-11-2026.CSV`). São as mesmas 147 estações, e as 8 linhas de metadados e o cabeçalho de cada arquivo ficaram idênticos. A versão anterior está no histórico do git (commit `49d0e08`).
+
+Comparando, hora a hora, as duas versões até 31/10/2026, o INMET **revisou dados de 18 estações**: A818, A819, A826, A829, A842, A853, A856, A871, A889, A894, B815, B825, B839, B846, B849, B853, B857 e B859. Todas as mudanças estão entre **julho e outubro de 2026**; nenhuma linha de janeiro a junho mudou. Toda célula alterada passou de valor para vazio ou de vazio para valor: nenhum valor foi trocado por outro, em nenhuma coluna. Nas 5 variáveis do estudo, mudaram **9 245 células de 14 estações** (707 em julho, 1 161 em agosto, 3 062 em setembro e 4 315 em outubro). Nas outras 4 (A829, A894, B857 e B859), só mudaram colunas que o estudo não usa.
+
+| Variável | Valor → vazio | Vazio → valor |
+|---|---|---|
+| Precipitação | 5 442 | 128 |
+| Pressão | 1 496 | 448 |
+| Temp. máx. | 679 | 130 |
+| Temp. mín. | 645 | 129 |
+| Umidade | 20 | 128 |
+| **Total** | **8 282** | **963** |
+
+Nas contagens das seções 5.2 a 5.4, a revisão mudou um único caso: Taquari (B815) caiu de 99,4 % para 36,0 % das horas de setembro de 2026 com temperatura máxima válida, e setembro passou de 101 para 100 estações cobertas (seção 5.3). As demais mudanças dessas seções vêm da inclusão de novembro. As médias da seção 5.1 refletem as duas coisas.
 
 ## 2. Organização
 
@@ -37,13 +57,13 @@ dados_brutos/
 ├── forte/               El Niño forte 2015/16
 │   ├── 2015/            82 arquivos
 │   └── 2016/            90 arquivos
-├── 2026/                evento em estudo 2026/27 (até 31/10/2026): 147 arquivos
+├── 2026/                evento em estudo 2026/27 (até 30/11/2026): 147 arquivos
 └── indices_enos/
     ├── RONI.ascii.txt   índice oficial da NOAA (rótulo dos eventos)
     └── ONI.ascii.txt    índice tradicional (comparação)
 ```
 
-- Cada evento ocupa **dois anos-calendário**, porque a janela analisada vai de **junho de um ano a maio do seguinte**.
+- Cada evento ocupa **dois anos-calendário**, porque a janela analisada vai de **junho de um ano a maio do seguinte**. Em 2026/27, por enquanto, só há a pasta de 2026.
 - Ao todo são **821 arquivos de 150 estações** (PR, SC e RS), um arquivo por estação e por ano. Antes da inclusão da La Niña eram 667; as 78 estações da La Niña já existiam nos outros eventos, então o número de estações não mudou.
 - O nome de cada arquivo identifica a estação e o período. Por exemplo, `INMET_S_PR_A807_CURITIBA_01-01-2015_A_31-12-2015.CSV` = região Sul, estado PR, código A807, Curitiba, de 01/01/2015 a 31/12/2015.
 
@@ -95,7 +115,7 @@ Antes de qualquer limpeza, cada arquivo foi conferido por um script em Python (p
 
 ### Resultado
 
-**Nenhum problema de estrutura nos 821 arquivos.** Todos passaram nas 8 verificações. Os 154 arquivos da La Niña foram conferidos depois, em 02/12/2026, com as mesmas verificações e mais a comparação do cabeçalho com o dos arquivos de 2013.
+**Nenhum problema de estrutura nos 821 arquivos.** Todos passaram nas 8 verificações. Os 154 arquivos da La Niña foram conferidos depois, em 02/12/2026, com as mesmas verificações e mais a comparação do cabeçalho com o dos arquivos de 2013. Os 147 arquivos de 2026 baixados em 05/12/2026 foram conferidos de novo, com as mesmas 8 verificações, e também passaram; todos terminam em 30/11/2026.
 
 Algumas estações começam no meio do ano porque foram instaladas ou religadas depois de janeiro. Nesses casos, o período do nome já indica o início real, e as datas internas batem com ele.
 
@@ -117,7 +137,7 @@ Estrutura correta não significa dados completos: uma estação pode ter todas a
 
 ### 5.1 Disponibilidade média das 5 variáveis
 
-Percentual de horas com valor válido em relação ao período de cada arquivo, em média entre os arquivos da pasta:
+Percentual de horas com valor válido em relação ao período de cada arquivo (em 2026, até 30/11), em média entre os arquivos da pasta:
 
 | Pasta / ano | Precipitação | Pressão | Temp. máx. | Temp. mín. | Umidade |
 |---|---|---|---|---|---|
@@ -129,7 +149,7 @@ Percentual de horas com valor válido em relação ao período de cada arquivo, 
 | fraco / 2019 | 92,0 | 93,7 | 93,6 | 93,6 | 89,3 |
 | forte / 2015 | 83,0 | 90,8 | 90,7 | 90,7 | 89,5 |
 | forte / 2016 | 88,0 | 92,2 | 92,0 | 92,0 | 91,2 |
-| 2026 | **62,7** | **68,0** | **66,8** | **67,5** | **65,2** |
+| 2026 | **63,6** | **69,0** | **67,7** | **68,4** | **66,4** |
 
 ### 5.2 Arquivos praticamente vazios
 
@@ -137,14 +157,16 @@ Arquivos com temperatura máxima válida em menos de 10 % das horas:
 
 | Pasta | Estações |
 |---|---|
-| 2026 | **17**: Icaraíma, Nova Fátima, Foz do Iguaçu e Paranapoema (PR); Tavares – Farol de Mostardas e Cambará do Sul (RS); Florianópolis, Urussanga, São Joaquim, Novo Horizonte, Indaial, Joaçaba, Bom Jardim da Serra – Morro da Igreja, São Miguel do Oeste, Xanxerê, Caçador e Chapecó (SC) |
+| 2026 | **12**: Icaraíma, Foz do Iguaçu e Inácio Martins (PR); Tavares – Farol de Mostardas e Cambará do Sul (RS); Novo Horizonte, Indaial, Joaçaba, São Miguel do Oeste, Xanxerê, Caçador e Chapecó (SC) |
 | forte/2015 | 1: Santana do Livramento (RS) |
 | fraco/2018 | 1: Ilha do Mel (PR) |
 | neutro/2014 | 1: Santana do Livramento (RS) |
 
-A maior parte das estações vazias de 2026 está em **SC** (11 das 17). Florianópolis fica no limite (9,98 % das horas). Na La Niña (2010 e 2011), nenhum arquivo está vazio.
+A maior parte das estações vazias de 2026 está em **SC** (7 das 12). Inácio Martins fica perto do limite (9,54 % das horas). Na La Niña (2010 e 2011), nenhum arquivo está vazio.
 
-O critério usa só a temperatura máxima. Em 16 das 17 estações de 2026, as outras variáveis também estão quase vazias. A exceção é Chapecó, que tem chuva e pressão válidas em 99,3 % das horas e temperatura mínima em 49,4 %. Como a base exige as 5 variáveis válidas (etapa 4), isso não muda o resultado.
+Com os arquivos até 31/10/2026, eram 17 estações. Seis saíram da lista só porque têm novembro de 2026 completo: Florianópolis, Urussanga, São Joaquim e Bom Jardim da Serra – Morro da Igreja (SC), Nova Fátima e Paranapoema (PR). De junho a outubro, essas seis continuam com temperatura máxima válida em só 2,8 % a 16,3 % das horas. Inácio Martins entrou na lista porque não tem nenhuma hora válida em novembro (antes, 10,49 %).
+
+O critério usa só a temperatura máxima. Em 10 das 12 estações de 2026, as outras variáveis também ficam abaixo de 10 % das horas. As exceções são Chapecó, que tem chuva e pressão válidas em 99,2 % das horas e temperatura mínima em 44,9 %, e Joaçaba, com chuva, pressão e umidade em 15,0 %. Como a base exige as 5 variáveis válidas (etapa 4), isso não muda o resultado.
 
 ### 5.3 Cobertura mês a mês na janela de cada evento
 
@@ -156,27 +178,27 @@ Número de estações com pelo menos 80 % das horas com temperatura máxima vál
 | neutro (2013/14) | 75 | 72 | 73 | 75 | 78 | 79 | 76 | 76 | 75 | 74 | 77 | 71 |
 | fraco (2018/19) | 85 | 82 | 81 | 80 | 78 | 82 | 87 | 86 | 82 | 83 | 80 | 85 |
 | forte (2015/16) | 72 | 66 | 71 | 71 | 76 | 73 | 74 | 73 | 71 | 73 | 70 | 65 |
-| 2026/27 | 93 | **77** | 99 | 101 | 101 | — | — | — | — | — | — | — |
+| 2026/27 | 93 | **77** | 99 | 100 | 101 | 109 | — | — | — | — | — | — |
 
-"—" indica mês ainda sem dados publicados.
+"—" indica mês ainda sem dados publicados. O mês tem todas as suas horas no denominador, mesmo quando o arquivo começa depois do dia 1.
 
-**Falha geral em julho de 2026:** só 77 das 147 estações têm o mês coberto, contra 93 em junho e 99 em agosto. Em julho de 2026, 22 estações não têm nenhuma hora com temperatura máxima válida, 27 têm até 50 % das horas e 21 têm entre 50 % e 80 %.
+**Falha geral em julho de 2026:** só 77 das 147 estações têm o mês coberto, contra 93 em junho e 99 em agosto. Em julho de 2026, 22 estações não têm nenhuma hora com temperatura máxima válida, 27 têm até 50 % das horas e 21 têm entre 50 % e 80 %. A atualização de 05/12/2026 não mudou esses números.
 
-### 5.4 Estações com junho a outubro completos
+### 5.4 Estações com junho a novembro completos
 
-Junho a outubro são os únicos meses que 2026/27 já tem, e por isso os únicos disponíveis em todos os eventos. Considerando estações com todos esses meses cobertos (≥ 80 %):
+Junho a novembro são os únicos meses que 2026/27 já tem, e por isso os únicos disponíveis em todos os eventos. Considerando estações com todos esses meses cobertos (≥ 80 %, como na seção 5.3):
 
 | Evento | Estações |
 |---|---|
-| neutro (2013) | 66 |
-| fraco (2018) | 73 |
-| forte (2015) | 58 |
-| 2026 | 57 |
+| neutro (2013) | 65 |
+| fraco (2018) | 72 |
+| forte (2015) | 56 |
+| 2026 | 56 |
 | **Em comum nos quatro (2013, 2015, 2018 e 2026)** | **19** (RS 10, PR 5, SC 4) |
-| La Niña (2010) | 60 |
+| La Niña (2010) | 57 |
 | Em comum nos cinco (com a La Niña) | 12 (RS 8, SC 3, PR 1) |
 
-Este número serve só para dimensionar o problema. A regra de seleção das estações será definida na etapa 4 (montagem da base).
+As estações em comum são as mesmas 19 e 12 obtidas de junho a outubro, com os arquivos até 31/10/2026. Este número serve só para dimensionar o problema. A regra de seleção das estações será definida na etapa 4 (montagem da base).
 
 ### 5.5 Estações da La Niña
 
@@ -194,25 +216,25 @@ Número de estações fundadas **antes de 1º de junho** de cada ano, pela **dat
 | Estações | 5 | 7 | 34 | 67 | 73 | 78 | 80 | 89 | 97 | 147 |
 
 - A rede do Sul só ganha cobertura regional entre 2007 e 2008. Por isso, a etapa 1 escolhe eventos **a partir de 2007**.
-- A contagem usa só as estações que ainda existem em 2026. As 3 estações que aparecem só nos arquivos antigos, e as fechadas antes de 2013, não entram. Por isso os valores dos primeiros anos são um **limite inferior**. Contando as 150 estações de todos os arquivos, os números sobem pouco (ex.: 36 em 2007 e 69 em 2008), e a conclusão não muda.
+- A contagem usa só as estações que ainda existem em 2026. Não entram as 3 estações que aparecem só nos arquivos dos eventos anteriores (A808, A847 e A866) nem as fechadas antes de 2010, que não aparecem em nenhum arquivo. Por isso os valores dos primeiros anos são um **limite inferior**. Contando as 150 estações de todos os arquivos, os números sobem pouco (ex.: 36 em 2007 e 69 em 2008), e a conclusão não muda.
 - O cabeçalho registra a data de fundação em dois formatos (`2003-01-28` até 2018 e `28/01/03` de 2019 em diante). As duas formas foram lidas e dão a mesma data para cada estação.
-- O salto em 2026 (de 97 para 147) vem de estações novas: **50** dos arquivos de 2026 são de estações fundadas a partir de junho de 2025, todas com código iniciado por B. São estações sem histórico nos eventos de referência. Ao todo, 58 arquivos de 2026 têm código B: essas 50, mais 5 fundadas entre fevereiro e maio de 2025 (B808, B809, B810, B812 e B825), também sem histórico, e 3 fundadas em 2016 (B803, B804 e B806), que já aparecem no evento forte.
+- O salto em 2026 (de 97 para 147) vem de estações novas: **50** dos arquivos de 2026 são de estações fundadas a partir de junho de 2025 (entre 01/08/2025 e 30/04/2026), todas no RS e com código iniciado por B. São estações sem histórico nos eventos de referência. Ao todo, 58 arquivos de 2026 têm código B: essas 50, mais 5 fundadas entre fevereiro e maio de 2025 (B808, B809, B810, B812 e B825), também sem histórico, e 3 fundadas em 2016 (B803, B804 e B806, no PR), que já aparecem nos eventos forte (2016) e fraco (2018 e 2019).
 
 ## 7. Índices do ENOS
 
-`indices_enos/RONI.ascii.txt` e `indices_enos/ONI.ascii.txt` são as cópias originais da NOAA, acessadas em 02/12/2026. A fonte, o formato e o SHA-256 estão em `dados_brutos/FONTES.md`.
+`indices_enos/RONI.ascii.txt` e `indices_enos/ONI.ascii.txt` são as cópias originais da NOAA, acessadas em 05/12/2026. A fonte, o formato e o SHA-256 estão em `dados_brutos/FONTES.md`.
 
-- Os dois vão de DJF/1950 até **ASO/2026**.
+- Os dois vão de DJF/1950 até **SON/2026**. Em relação à cópia anterior (acesso em 02/12/2026, até ASO/2026), a única diferença é a linha de SON/2026; os valores anteriores ficaram iguais.
 - Neste estudo, os índices servem para **rotular** os eventos (etapa 1) e **validar** os resultados. Eles **nunca** entram como variável na redução de dimensionalidade.
 - O índice é **trimestral**, e os dados do INMET são **horários**. A forma de juntar os dois será definida na etapa de montagem da base.
 
 ## 8. Pontos levados para a próxima etapa (limpeza)
 
 1. Ler os **dois formatos** de data, hora e valor ausente (seção 3).
-2. Decidir o que fazer com as **estações vazias**, principalmente as 17 de 2026 (seção 5.2).
+2. Decidir o que fazer com as **estações vazias**, principalmente as de 2026 (seção 5.2; eram 17 com os arquivos até 31/10/2026 e são 12 com os atuais).
 3. Tratar a **falha geral de julho de 2026** (seção 5.3).
 4. Definir a **regra de seleção das estações** e o mínimo de dados por mês. Exigir dados completos nos quatro eventos (2013, 2015, 2018 e 2026) deixa só 19 estações, e nos cinco (com a La Niña), só 12 (seção 5.4).
-5. Lembrar que 2026/27 tem dados **só de junho a outubro**: a comparação com os outros eventos fica restrita a esses meses até o INMET publicar os seguintes.
+5. Lembrar que 2026/27 tem dados **só de junho a novembro** (eram junho a outubro antes da atualização de 05/12/2026): a comparação com os outros eventos fica restrita a esses meses até o INMET publicar os seguintes.
 
 **Situação depois da etapa 3:** o item 1 foi resolvido na limpeza (`docs/03_limpeza/LIMPEZA.md`). Os itens 2 a 5 tratam de **quais estações e meses usar**, e não de valores errados; por isso passaram para a etapa 4 (montagem da base).
 
@@ -222,5 +244,5 @@ Número de estações fundadas **antes de 1º de junho** de cada ano, pela **dat
 
 ## 9. Referências
 
-- INSTITUTO NACIONAL DE METEOROLOGIA (INMET). *Dados históricos anuais das estações automáticas*. Disponível em: <https://portal.inmet.gov.br/dadoshistoricos>. Data de referência do download: 17 nov. 2026 (2013 a 2026) e 02 dez. 2026 (2010 e 2011).
-- NOAA/CPC. *RONI.ascii.txt* e *oni.ascii.txt*. Acesso em: 02 dez. 2026. Ver `dados_brutos/FONTES.md`.
+- INSTITUTO NACIONAL DE METEOROLOGIA (INMET). *Dados históricos anuais das estações automáticas*. Disponível em: <https://portal.inmet.gov.br/dadoshistoricos>. Data de referência do download: 17 nov. 2026 (2013 a 2016, 2018 e 2019), 02 dez. 2026 (2010 e 2011) e 05 dez. 2026 (2026).
+- NOAA/CPC. *RONI.ascii.txt* e *oni.ascii.txt*. Acesso em: 05 dez. 2026. Ver `dados_brutos/FONTES.md`.

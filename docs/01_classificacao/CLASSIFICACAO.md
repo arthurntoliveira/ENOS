@@ -20,7 +20,7 @@ Para isso, cada ano de referência precisa de um rótulo com **fonte e regra exp
 | **ENOS** | El Niño–Oscilação Sul. Variação natural do Pacífico tropical com três fases: **El Niño** (mais quente que o normal), **La Niña** (mais fria) e **neutra**. |
 | **Niño 3.4** | Região do Pacífico central (5° N–5° S, 120° W–170° W) usada para medir o ENOS. |
 | **ONI** | *Oceanic Niño Index*. Anomalia da temperatura da superfície do mar no Niño 3.4, em média móvel de 3 meses. Foi o índice oficial da NOAA até janeiro de 2026. |
-| **RONI** | *Relative Oceanic Niño Index*. Igual ao ONI, mas desconta a anomalia média de todos os trópicos (20° N–20° S). É o índice oficial da NOAA desde 01/02/2026. |
+| **RONI** | *Relative Oceanic Niño Index*. Igual ao ONI, mas desconta a anomalia média de todos os trópicos (20° N–20° S) e depois é reescalado para ter a mesma amplitude do ONI. É o índice oficial da NOAA desde 01/02/2026. |
 | **Trimestre móvel** | Média de 3 meses seguidos, identificada pelas iniciais dos meses: DJF = dezembro–janeiro–fevereiro, JFM = janeiro–fevereiro–março, e assim por diante. |
 | **Janela do evento** | Período analisado de cada evento: **de junho de um ano a maio do ano seguinte** (ex.: 2015/16 = jun/2015 a mai/2016). |
 
@@ -31,7 +31,7 @@ Para isso, cada ano de referência precisa de um rótulo com **fonte e regra exp
 **Justificativa:**
 
 1. **É o índice oficial.** O Climate Prediction Center (CPC) da NOAA passou a usar o RONI no monitoramento e na previsão oficiais do ENOS a partir de 1º de fevereiro de 2026 (NOAA/NWS, 2026a).
-2. **Permite comparar anos de épocas diferentes, que é o que este estudo faz (2013 a 2026).** O ONI mede a temperatura do Niño 3.4 em relação a uma média de 30 anos. Como o oceano tropical inteiro aqueceu, eventos recentes parecem mais fortes no ONI. O RONI desconta esse aquecimento geral. Segundo a NOAA, ele "*allows for comparison of events across the lengthy climate record*" (NOAA/NWS, 2026a) e "*ensures that a 1950 event and a 2025 event are compared equally, regardless of changing ocean temperatures*" (NOAA/NWS, 2026b).
+2. **Permite comparar anos de épocas diferentes, que é o que este estudo faz (2010 a 2026).** O ONI mede a temperatura do Niño 3.4 em relação a uma média de 30 anos. Como o oceano tropical inteiro aqueceu, eventos recentes parecem mais fortes no ONI. O RONI desconta esse aquecimento geral. Segundo a NOAA, ele "*allows for comparison of events across the lengthy climate record*" (NOAA/NWS, 2026a) e "*ensures that a 1950 event and a 2025 event are compared equally, regardless of changing ocean temperatures*" (NOAA/NWS, 2026b).
 3. **Tem base científica publicada:** L'Heureux et al. (2024) mostram que o índice relativo é menos sensível às mudanças climáticas e classifica os eventos históricos de forma mais consistente.
 4. **É reproduzível:** os dados são públicos (ver `dados_brutos/FONTES.md`).
 
@@ -86,11 +86,11 @@ A essas três classes se soma **um evento de La Niña** como contraste (seção 
 
 ### 6.2 Período possível: desde 2007
 
-Só faz sentido escolher eventos para os quais existam dados das estações automáticas do INMET. Pelas datas de fundação nos cabeçalhos dos arquivos de 2026, havia **7 estações no Sul em 1º de junho de 2006**, 34 em 1º de junho de 2007 e **67 em 1º de junho de 2008** (ver `docs/02_dados_brutos/DADOS_BRUTOS.md`, seção 6). Portanto, os eventos são escolhidos **a partir de 2007**.
+Só faz sentido escolher eventos para os quais existam dados das estações automáticas do INMET. Pelas datas de fundação nos cabeçalhos dos arquivos de 2026 (que só incluem as estações ainda existentes em 2026), havia **7 estações no Sul em 1º de junho de 2006**, 34 em 1º de junho de 2007 e **67 em 1º de junho de 2008** (ver `docs/02_dados_brutos/DADOS_BRUTOS.md`, seção 6). Portanto, os eventos são escolhidos **a partir de 2007**.
 
 ### 6.3 Todos os El Niños desde 1997
 
-Calculados com a regra da seção 5 a partir de `dados_brutos/indices_enos/` (acesso em 02/12/2026):
+Calculados com a regra da seção 5 a partir de `dados_brutos/indices_enos/` (acesso em 05/12/2026; até ASO/2026, os valores são iguais aos do acesso de 02/12/2026, usado na decisão):
 
 | El Niño | Episódio pelo RONI | Trimestres | Pico do RONI | Classe | Pico do ONI (classe) | Há estações? |
 |---|---|---|---|---|---|---|
@@ -102,12 +102,15 @@ Calculados com a regra da seção 5 a partir de `dados_brutos/indices_enos/` (ac
 | **2015/16** | FMA/2015 – MAM/2016 | 14 | **2,25** | **Forte** | 2,59 (forte) | Sim |
 | **2018/19** | SON/2018 – MAM/2019 | 7 | **0,82** | **Fraco** | 1,05 (moderado) | Sim |
 | 2023/24 | JJA/2023 – JFM/2024 | 8 | 1,42 | Moderado | 1,99 (forte) | Sim |
+| *2026/27 (em andamento)* | MJJ/2026 – SON/2026 (ainda aberto) | 5 até agora | 2,15 até agora | Forte até o momento | 2,73 (forte) | Sim (evento em estudo) |
 
 Pelo ONI, 2019/20 também seria um El Niño fraco (pico 0,75). Pelo RONI, ele não é El Niño. A NOAA cita esse ano entre os reclassificados (NOAA/NWS, 2026b).
 
+2026/27 entrou na tabela no acesso de 05/12/2026, quando completou 5 trimestres e o episódio se confirmou (seção 7). Ele é o evento em estudo, e não um candidato a referência.
+
 **Resultado:**
 
-- **Forte → 2015/16.** É o El Niño mais forte desde 2007 e, até a data de acesso, do século XXI (2026/27, ainda em andamento, estava em 2,01). Desde 1997, só o de 1997/98 o supera, e por muito pouco (2,28 contra 2,25); antes dele, o de 1982/83 chegou a 2,40. Os dois são anteriores à rede de estações.
+- **Forte → 2015/16.** É o El Niño mais forte desde 2007 e, até a data de acesso, do século XXI (2026/27, ainda em andamento, estava em 2,15 em SON/2026). Desde 1997, só o de 1997/98 o supera, e por muito pouco (2,28 contra 2,25); antes dele, o de 1982/83 chegou a 2,40. Os dois são anteriores à rede de estações.
 - **Fraco → 2018/19.** É o El Niño mais fraco desde 2007. O de 2004/05 (0,71) é mais fraco, mas é anterior à rede.
 
 ### 6.4 Neutro
@@ -136,39 +139,45 @@ Em 2016/17 e 2024/25, só o ONI fica neutro; pelo RONI há La Niña. Por isso, e
 **Critérios de escolha**, na ordem:
 
 1. Ser La Niña pela regra da seção 5 (RONI ≤ −0,5 por 5 ou mais trimestres seguidos; NOAA/NWS, 2026a).
-2. Ter **sinal forte e sem ambiguidade nos meses que podem ser comparados com 2026/27** (junho a outubro, trimestres MJJ a SON). Um evento que só se forma em novembro não serviria de contraste nesses meses.
+2. Ter **sinal forte e sem ambiguidade nos meses que podem ser comparados com 2026/27** (hoje junho a novembro, trimestres MJJ a OND; na decisão de 02/12/2026, junho a outubro, trimestres MJJ a SON). Um evento que só se forma no fim desse período não serviria de contraste nos meses anteriores.
 3. Os dois índices (RONI e ONI) concordarem nesses meses, como nos outros eventos do estudo.
 4. Haver rede de estações com cobertura regional (seção 6.2).
 
-**Todas as janelas jun → mai com La Niña desde 2007**, calculadas a partir de `dados_brutos/indices_enos/` (acesso em 02/12/2026). "Jun–out" é a média dos trimestres MJJ a SON:
+**Todas as janelas jun → mai com La Niña desde 2007**, calculadas a partir de `dados_brutos/indices_enos/` (acesso em 05/12/2026; os valores desses anos são iguais aos do acesso de 02/12/2026). "Jun–nov" é a média dos trimestres MJJ a OND (centrados de junho a novembro):
 
-| Janela | Episódio pelo RONI | Pico RONI | Pico ONI | Média jun–out RONI | Média jun–out ONI | Trimestres jun–out com ONI ≤ −0,5 | Estações em 1º/jun |
+| Janela | Episódio pelo RONI | Pico RONI | Pico ONI | Média jun–nov RONI | Média jun–nov ONI | Trimestres jun–nov com ONI ≤ −0,5 | Estações em 1º/jun |
 |---|---|---|---|---|---|---|---|
-| 2007/08 | JJA/2007 – AMJ/2008 | −1,73 | −1,76 | −0,82 | −0,82 | 3 de 5 | **34** |
-| 2008/09 | OND/2008 – FMA/2009 | −0,96 | −0,89 | −0,30 | −0,34 | 1 de 5 | 67 |
-| **2010/11** | AMJ/2010 – AMJ/2011 | **−1,63** | **−1,57** | **−1,34** | **−1,17** | **5 de 5** | 73 |
-| 2011/12 | ASO/2011 – FMA/2012 | −1,02 | −1,02 | −0,52 | −0,58 | 3 de 5 | 76 |
-| 2016/17 | JJA/2016 – DJF/2017 | −0,96 | −0,51 | −0,76 | −0,27 | 1 de 5 | 83 |
-| 2017/18 | ASO/2017 – MAM/2018 | −1,14 | −0,76 | −0,43 | −0,06 | 0 de 5 | 88 |
-| 2020/21 | AMJ/2020 – FMA/2023 (um só episódio de 35 trimestres) | −1,46 | −1,11 | −0,97 | −0,53 | 2 de 5 | 92 |
-| 2021/22 | (mesmo episódio) | −1,26 | −0,91 | −0,79 | −0,51 | 2 de 5 | 92 |
-| 2022/23 | (mesmo episódio) | −1,10 | −0,89 | −0,98 | −0,79 | 5 de 5 | 92 |
-| 2024/25 | JAS/2024 – MAM/2025 | −1,10 | −0,46 | −0,59 | −0,02 | 0 de 5 | 92 |
-| 2025/26 | JAS/2025 – JFM/2026 | −1,04 | −0,61 | −0,61 | −0,28 | 1 de 5 | 97 |
+| 2007/08 | JJA/2007 – AMJ/2008 | −1,73 | −1,76 | −0,93 | −0,95 | 4 de 6 | **34** |
+| 2008/09 | OND/2008 – FMA/2009 | −0,96 | −0,89 | −0,35 | −0,38 | 2 de 6 | 67 |
+| **2010/11** | AMJ/2010 – AMJ/2011 | **−1,63** | **−1,57** | **−1,39** | **−1,24** | **6 de 6** | 73 |
+| 2011/12 | ASO/2011 – FMA/2012 | −1,02 | −1,02 | −0,60 | −0,66 | 4 de 6 | 76 |
+| 2016/17 | JJA/2016 – DJF/2017 | −0,96 | −0,51 | −0,79 | −0,31 | 1 de 6 | 83 |
+| 2017/18 | ASO/2017 – MAM/2018 | −1,14 | −0,76 | −0,52 | −0,15 | 1 de 6 | 88 |
+| 2020/21 | AMJ/2020 – FMA/2023 (um só episódio de 35 trimestres) | −1,46 | −1,11 | −1,05 | −0,63 | 3 de 6 | 92 |
+| 2021/22 | (mesmo episódio) | −1,26 | −0,91 | −0,87 | −0,57 | 3 de 6 | 92 |
+| 2022/23 | (mesmo episódio) | −1,10 | −0,89 | −1,00 | −0,80 | 6 de 6 | 92 |
+| 2024/25 | JAS/2024 – MAM/2025 | −1,10 | −0,46 | −0,64 | −0,07 | 0 de 6 | 92 |
+| 2025/26 | JAS/2025 – JFM/2026 | −1,04 | −0,61 | −0,68 | −0,33 | 2 de 6 | 97 |
 
-As estações em 1º de junho são as fundadas **antes** dessa data, pela data de fundação nos cabeçalhos dos arquivos de 2026 (mesmo critério da etapa 2, seção 6, que mostra parte desses anos). Em 2016, uma estação foi fundada exatamente em 01/06 e não entra na contagem.
+Os picos são o menor valor de cada índice na janela. As médias estão arredondadas para 2 casas; quando a terceira casa é exatamente 5, o arredondamento é para longe do zero (ex.: 2022/23, RONI −0,995 → −1,00; 2007/08, ONI −0,945 → −0,95).
+
+As estações em 1º de junho são as fundadas **antes** dessa data, pela data de fundação nos cabeçalhos dos arquivos de 2026 (mesmo critério da etapa 2, seção 6, que mostra parte desses anos). Em 2016, uma estação foi fundada exatamente em 01/06 (B806) e não entra na contagem.
+
+As janelas de 2009/10 e 2019/20 não estão na tabela: só o último trimestre delas (AMJ/2010, −0,50; AMJ/2020, −0,55) é o início de um episódio de La Niña, que pertence à janela seguinte.
+
+**Registro da decisão (02/12/2026).** A escolha foi feita quando 2026/27 só tinha dados até outubro. Nessa época, as médias eram de junho a outubro (MJJ a SON): 2010/11 também ficava em primeiro pelos dois índices (−1,34 no RONI e −1,17 no ONI), e só 2010/11 e 2022/23 tinham ONI ≤ −0,5 nos 5 trimestres (2022/23 com −0,98 no RONI). Com novembro (OND), a ordem dos outros anos muda um pouco (no RONI, 2020/21 passa à frente de 2022/23), mas **a conclusão não muda**.
 
 **Resultado: La Niña → 2010/11.**
 
-- É a La Niña com **o sinal mais forte de junho a outubro** pelos dois índices (média −1,34 no RONI e −1,17 no ONI), e a única, com 2022/23, em que os dois índices marcam La Niña nos 5 trimestres desses meses.
+- É a La Niña com **o sinal mais forte de junho a novembro** pelos dois índices (média −1,39 no RONI e −1,24 no ONI), e a única, com 2022/23, em que os dois índices marcam La Niña nos 6 trimestres desses meses.
 - O pico é **forte** pela régua do estudo, nos dois índices (RONI −1,63; ONI −1,57). A tabela do CPTEC lista 2010-2011 como La Niña **moderada** (CPTEC/INPE, s.d.b). A diferença vem do cálculo próprio do CPTEC (seção 4). Como o evento entra como **contraste**, e não como classe de intensidade, o rótulo usado é só "La Niña".
 - É um episódio **isolado** dentro da sua janela: começa em AMJ/2010 e termina em AMJ/2011.
 
 **Por que não os outros:**
 
 - **2007/08** tem o maior pico do período (−1,73), mas forma-se tarde: em junho a agosto de 2007 o RONI está em −0,44 a −0,79 e o ONI só passa de −0,5 em JAS. Além disso, a rede tinha só 34 estações em junho de 2007, menos da metade da de 2010.
-- **2020/21, 2021/22 e 2022/23** são partes de **um único episódio de quase três anos** pelo RONI (AMJ/2020 a FMA/2023). Um ano no meio de uma La Niña longa pode carregar efeitos dos anos anteriores e não representar uma La Niña típica. Em 2020/21 e 2021/22 o ONI ainda fica neutro em parte de junho a outubro. 2022/23 tem os dois índices de acordo, mas com sinal mais fraco que 2010/11 (−0,98 contra −1,34 no RONI).
-- **2008/09 e 2011/12** formam-se só na primavera (OND/2008 e ASO/2011) e têm sinal fraco de junho a outubro (média do RONI de −0,30 e −0,52). 2011/12 também vem logo depois da janela de 2010/11.
+- **2020/21, 2021/22 e 2022/23** são partes de **um único episódio de quase três anos** pelo RONI (AMJ/2020 a FMA/2023). Um ano no meio de uma La Niña longa pode carregar efeitos dos anos anteriores e não representar uma La Niña típica. Em 2020/21 e 2021/22 o ONI ainda fica neutro em parte de junho a novembro (MJJ a JAS). 2022/23 tem os dois índices de acordo, mas com sinal mais fraco que 2010/11 (−1,00 contra −1,39 no RONI).
+- **2008/09 e 2011/12** formam-se só na primavera (OND/2008 e ASO/2011) e têm sinal fraco de junho a novembro (média do RONI de −0,35 e −0,60). 2011/12 também vem logo depois da janela de 2010/11.
 - **2016/17, 2017/18, 2024/25 e 2025/26** são fracos ou ausentes pelo ONI nos meses comparados.
 
 **Pontos de atenção em 2010/11** (devem ser declarados):
@@ -185,25 +194,27 @@ As estações em 1º de junho são as fundadas **antes** dessa data, pela data d
 | **Fraco** | 2018/19 | jun/2018 – mai/2019 | 0,82 | 1,05 | Não cobre (a tabela termina em 2015-16) | `dados_brutos/fraco/` |
 | **Forte** | 2015/16 | jun/2015 – mai/2016 | 2,25 | 2,59 | **Forte** | `dados_brutos/forte/` |
 | **La Niña** (contraste) | 2010/11 | jun/2010 – mai/2011 | −1,63 | −1,57 | Moderada | `dados_brutos/la_nina/` |
-| *Em estudo* | 2026/27 | jun/2026 – mai/2027 | 2,01 até ASO/2026 | 2,51 até ASO/2026 | Não cobre | `dados_brutos/2026/` |
+| *Em estudo* | 2026/27 | jun/2026 – mai/2027 | 2,15 até SON/2026 | 2,73 até SON/2026 | Não cobre | `dados_brutos/2026/` |
 
 **Robustez:** neutro e forte recebem o mesmo rótulo pelo RONI, pelo ONI e pela tabela do CPTEC. O fraco é fraco pelo RONI, mas moderado pelo ONI, com pico (1,05) logo acima do limite, e fica fora da tabela do CPTEC, que termina em 2015-16. A La Niña de 2010/11 é La Niña pelas três fontes; só a intensidade muda (forte pelos índices da NOAA com a régua do estudo, moderada pelo CPTEC), e ela não é usada como rótulo.
 
-### Situação de 2026/27 (acesso em 02/12/2026)
+### Situação de 2026/27 (acesso em 05/12/2026)
 
-| Trimestre | AMJ | MJJ | JJA | JAS | ASO |
-|---|---|---|---|---|---|
-| RONI | 0,49 | 0,97 | 1,36 | 1,69 | 2,01 |
+| Trimestre | AMJ | MJJ | JJA | JAS | ASO | SON |
+|---|---|---|---|---|---|---|
+| RONI | 0,49 | 0,97 | 1,36 | 1,69 | 2,01 | 2,15 |
+| ONI | 0,95 | 1,39 | 1,80 | 2,16 | 2,51 | 2,73 |
 
-- Pelo RONI, há **4 trimestres seguidos** ≥ +0,5 (MJJ a ASO). Pela regra da NOAA (5 trimestres), o episódio só se confirma com o próximo trimestre publicado (SON/2026). Pelo ONI, que já passa de 0,5 em AMJ, os 5 trimestres já foram atingidos (AMJ a ASO).
-- O pico até agora (2,01) já está na faixa **forte**.
+- Pelo RONI, há **5 trimestres seguidos** ≥ +0,5 (MJJ a SON). Pela regra da NOAA (5 trimestres), o **episódio de El Niño está confirmado**. Pelo ONI, que já passa de 0,5 em AMJ, são 6 trimestres (AMJ a SON).
+- O pico até agora (2,15 no RONI e 2,73 no ONI, ambos em SON/2026) está na faixa **forte**. O episódio ainda não terminou, então o pico pode mudar.
 - Situação: **"El Niño em andamento, intensidade forte até o momento"**. O rótulo de 2026/27 não entra na análise, porque é justamente o que se quer investigar.
+- Registro: no acesso de 02/12/2026, o último trimestre publicado era ASO/2026 (RONI 2,01; ONI 2,51). O RONI tinha só 4 trimestres seguidos ≥ +0,5, e o episódio ainda não estava confirmado. A atualização de 05/12/2026 só acrescentou SON/2026; os valores anteriores não mudaram.
 
 ## 8. Limitações
 
 1. **Um evento por classe.** O resultado indica a semelhança de 2026/27 com **aqueles anos específicos**, que também têm variações de tempo próprias, sem relação com o ENOS. Não indica a semelhança com "todos os El Niños fracos" ou "todos os fortes".
-2. **2026/27 está incompleto.** Há dados só até outubro de 2026, e o RONI só até ASO/2026.
-3. **Os índices são revisados.** A NOAA ajusta os valores mais recentes. Os números deste documento valem para o acesso de 02/12/2026.
+2. **2026/27 está incompleto.** Há dados do INMET só até novembro de 2026, e o RONI só até SON/2026.
+3. **Os índices são revisados.** A NOAA ajusta os valores mais recentes. Os números deste documento valem para o acesso de 05/12/2026.
 4. **Combinação de fontes.** A classificação junta o índice da NOAA com os limiares do CPTEC. O CPTEC aplica esses limiares a um cálculo próprio, então a combinação é uma escolha deste estudo e deve ser declarada como tal.
 5. **A La Niña é um só evento**, anterior ao período dos eventos de referência (2010/11 contra 2013–2019) e logo depois de um El Niño. Ela serve para orientar a comparação, e não para descrever "a La Niña" em geral.
 6. **O índice é rótulo, não variável.** Na redução de dimensionalidade, o RONI e o ONI servem só para rotular e validar. Se entrassem como variável, aproximariam os anos com índice parecido por construção, e não por semelhança do clima no Sul.
@@ -217,5 +228,5 @@ Cópias dos documentos, origem exata e trechos usados: `docs/referencias/` (uma 
 - L'HEUREUX, M. L. et al. A Relative Sea Surface Temperature Index for Classifying ENSO Events in a Changing Climate. *Journal of Climate*, v. 37, n. 4, p. 1197–1211, 2024. DOI: 10.1175/JCLI-D-23-0406.1. Consultado o resumo no repositório da NOAA (<https://repository.library.noaa.gov/view/noaa/67067>). Pasta: `docs/referencias/LHeureux_et_al_2024_RONI_Journal_of_Climate/` (sem o PDF).
 - NOAA/NWS. *Public Information Statement 26-05*: Implementing a Relative Oceanic Niño Index effective February 1, 2026. Silver Spring: National Weather Service, 13 jan. 2026a. Disponível em: <https://weather.gov/media/notification/pdf_2026/pns26-05_Relative_ONI.pdf>. Acesso em: 02 dez. 2026. Pasta: `docs/referencias/NOAA_NWS_2026a_PNS_26-05_RONI/`.
 - NOAA/NWS. *Relative Oceanic Niño Index (RONI)*: Information Circular. NOAA National Weather Service, Climate Services, maio 2026b. Disponível em: <https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/pdf/roni-info-may-2026.pdf>. Acesso em: 02 dez. 2026. Pasta: `docs/referencias/NOAA_NWS_2026b_Circular_Informativa_RONI/`.
-- NOAA/CPC. *RONI.ascii.txt* e *oni.ascii.txt*. Acesso em: 02 dez. 2026. Cópias e detalhes em `dados_brutos/FONTES.md`.
+- NOAA/CPC. *RONI.ascii.txt* e *oni.ascii.txt*. Acesso em: 05 dez. 2026 (acesso anterior, usado na decisão: 02 dez. 2026). Cópias e detalhes em `dados_brutos/FONTES.md`.
 - TRENBERTH, K. E. The Definition of El Niño. *Bulletin of the American Meteorological Society*, v. 78, p. 2771–2777, 1997. (Citado pelo CPTEC/INPE como base da sua metodologia; não consultado diretamente.)

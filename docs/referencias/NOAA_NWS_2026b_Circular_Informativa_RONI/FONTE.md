@@ -39,6 +39,6 @@ Nos documentos das etapas aparece como **NOAA/NWS (2026b)**.
 |---|---|
 | p. 2: o RONI "ensures that a 1950 event and a 2025 event are compared equally, regardless of changing ocean temperatures" | Etapa 1, seção 3 |
 | p. 2: o rótulo de um evento (ex.: "Weak vs. Moderate") pode mudar com o RONI, e "users should note which ENSO index was used" | Etapa 1, seção 3 |
-| p. 2: 2019-20 foi reclassificado de El Niño para neutro pelo RONI | Etapa 1, seção 6.3 |
+| p. 2: 2019-20 está entre os três invernos de El Niño fraco perdidos com o RONI ("loss of three weak El Niño winters (1958-59, 2014-15, and 2019-20)") | Etapa 1, seção 6.3 |
 | p. 2: 2023-24 tem pico de +1,5 °C no RONI contra +2,1 °C no ONI | Etapa 1, seção 6.5 |
 | p. 1: os limiares de ±0,5 °C e a exigência de 5 trimestres seguidos continuam iguais | Etapa 1, seção 5 |
