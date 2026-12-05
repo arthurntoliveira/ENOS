@@ -46,4 +46,4 @@ As páginas são as numeradas no próprio documento ("- 5 -" etc.).
 | V.1.d, p. 6 | Pressão mensal a partir da média diária das leituras de 00, 06, 12 e 18 UTC | Etapa 4, seção 5.1 (o estudo usa a média das 24 h) |
 | Tabela 2 e nota (i), p. 6–7 | Umidade relativa (máxima e mínima diárias) com a regra 3/5 | Etapa 4, seção 5.1 |
 | III, p. 2–3 | Normal = pelo menos três décadas seguidas; normal provisória = pelo menos 10 anos | Etapa 4, seção 6.1 |
-| IV.2, p. 3 | Causas não climáticas de mudança nas séries: "Station/sensor relocation" e "Instrument effects e.g. drift, calibration"; recomenda comparação entre estações | Etapa 4, seção 4 |
+| IV.2, p. 3–4 | Causas não climáticas de mudança nas séries: "Station/sensor relocation" e "Instrument effects e.g. drift, calibration" (p. 3); "If desired, interstation comparisons may be made" (p. 4) | Etapa 4, seção 4 |

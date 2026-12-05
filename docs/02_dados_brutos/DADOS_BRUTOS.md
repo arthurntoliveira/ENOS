@@ -17,7 +17,7 @@
 
 1. No portal <https://portal.inmet.gov.br/dadoshistoricos>, baixar o arquivo `.zip` de cada ano: 2010, 2011, 2013, 2014, 2015, 2016, 2018, 2019 e 2026.
 2. Do `.zip`, copiar **apenas os arquivos da Região Sul** (nome começando por `INMET_S_`, que abrange PR, SC e RS) para a pasta do evento correspondente, **sem renomear nem editar**.
-3. **Data de referência do download: 17/11/2026** para 2013 a 2026. Alguns arquivos foram baixados antes dessa data, mas o portal não havia publicado atualizações até lá. Os arquivos de **2010 e 2011** (La Niña, incluída depois; etapa 1, seção 6.6) foram baixados pela equipe em **02/12/2026**.
+3. **Data de referência do download: 17/11/2026** para os arquivos de 2013, 2014, 2015, 2016, 2018, 2019 e 2026. Alguns arquivos foram baixados antes dessa data, mas o portal não havia publicado atualizações até lá. Os arquivos de **2010 e 2011** (La Niña, incluída depois; etapa 1, seção 6.6) foram baixados pela equipe em **02/12/2026**.
 4. O arquivo de 2026 vai até **31/10/2026**, o último mês publicado pelo INMET na data do download.
 
 ## 2. Organização
@@ -80,7 +80,7 @@ A etapa de limpeza precisa tratar esses dois formatos. Os arquivos de 2010 e 201
 
 ## 4. Conferência dos arquivos
 
-Antes de qualquer limpeza, cada arquivo foi conferido por um script em Python (pandas), **somente com leitura**, sem alterar nada.
+Antes de qualquer limpeza, cada arquivo foi conferido por um script em Python (pandas), **somente com leitura**, sem alterar nada. Esse script de conferência ficou fora do repositório; as verificações estão descritas abaixo e podem ser refeitas a partir dos arquivos brutos.
 
 ### O que foi verificado em cada arquivo
 
@@ -144,6 +144,8 @@ Arquivos com temperatura máxima válida em menos de 10 % das horas:
 
 A maior parte das estações vazias de 2026 está em **SC** (11 das 17). Florianópolis fica no limite (9,98 % das horas). Na La Niña (2010 e 2011), nenhum arquivo está vazio.
 
+O critério usa só a temperatura máxima. Em 16 das 17 estações de 2026, as outras variáveis também estão quase vazias. A exceção é Chapecó, que tem chuva e pressão válidas em 99,3 % das horas e temperatura mínima em 49,4 %. Como a base exige as 5 variáveis válidas (etapa 4), isso não muda o resultado.
+
 ### 5.3 Cobertura mês a mês na janela de cada evento
 
 Número de estações com pelo menos 80 % das horas com temperatura máxima válida no mês (meses pelo horário UTC dos arquivos):
@@ -152,13 +154,13 @@ Número de estações com pelo menos 80 % das horas com temperatura máxima vál
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | La Niña (2010/11) | 66 | 67 | 66 | 65 | 72 | 71 | 74 | 71 | 70 | 70 | 70 | 73 |
 | neutro (2013/14) | 75 | 72 | 73 | 75 | 78 | 79 | 76 | 76 | 75 | 74 | 77 | 71 |
-| fraco (2018/19) | 85 | 82 | 81 | 80 | 78 | 82 | 87 | 86 | 84 | 83 | 80 | 85 |
+| fraco (2018/19) | 85 | 82 | 81 | 80 | 78 | 82 | 87 | 86 | 82 | 83 | 80 | 85 |
 | forte (2015/16) | 72 | 66 | 71 | 71 | 76 | 73 | 74 | 73 | 71 | 73 | 70 | 65 |
 | 2026/27 | 93 | **77** | 99 | 101 | 101 | — | — | — | — | — | — | — |
 
 "—" indica mês ainda sem dados publicados.
 
-**Falha geral em julho de 2026:** só 77 das 147 estações têm o mês coberto, contra 93 em junho e 99 em agosto. Em julho de 2026, 22 estações não têm nenhum dado, 27 têm até 50 % das horas e 21 têm entre 50 % e 80 %.
+**Falha geral em julho de 2026:** só 77 das 147 estações têm o mês coberto, contra 93 em junho e 99 em agosto. Em julho de 2026, 22 estações não têm nenhuma hora com temperatura máxima válida, 27 têm até 50 % das horas e 21 têm entre 50 % e 80 %.
 
 ### 5.4 Estações com junho a outubro completos
 
@@ -185,7 +187,7 @@ Este número serve só para dimensionar o problema. A regra de seleção das est
 
 ## 6. Expansão da rede de estações automáticas
 
-Número de estações já fundadas em **1º de junho** de cada ano, pela **data de fundação** registrada no cabeçalho dos **147 arquivos de 2026**:
+Número de estações fundadas **antes de 1º de junho** de cada ano, pela **data de fundação** registrada no cabeçalho dos **147 arquivos de 2026**:
 
 | 1º de junho de | 2002 | 2003–2006 | 2007 | 2008 | 2010 | 2013 | 2015 | 2018 | 2025 | 2026 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -194,7 +196,7 @@ Número de estações já fundadas em **1º de junho** de cada ano, pela **data 
 - A rede do Sul só ganha cobertura regional entre 2007 e 2008. Por isso, a etapa 1 escolhe eventos **a partir de 2007**.
 - A contagem usa só as estações que ainda existem em 2026. As 3 estações que aparecem só nos arquivos antigos, e as fechadas antes de 2013, não entram. Por isso os valores dos primeiros anos são um **limite inferior**. Contando as 150 estações de todos os arquivos, os números sobem pouco (ex.: 36 em 2007 e 69 em 2008), e a conclusão não muda.
 - O cabeçalho registra a data de fundação em dois formatos (`2003-01-28` até 2018 e `28/01/03` de 2019 em diante). As duas formas foram lidas e dão a mesma data para cada estação.
-- O salto em 2026 (de 97 para 147) vem de estações novas: **50** dos arquivos de 2026 são de estações fundadas a partir de junho de 2025, todas com código iniciado por B. São estações sem histórico nos eventos de referência.
+- O salto em 2026 (de 97 para 147) vem de estações novas: **50** dos arquivos de 2026 são de estações fundadas a partir de junho de 2025, todas com código iniciado por B. São estações sem histórico nos eventos de referência. Ao todo, 58 arquivos de 2026 têm código B: essas 50, mais 5 fundadas entre fevereiro e maio de 2025 (B808, B809, B810, B812 e B825), também sem histórico, e 3 fundadas em 2016 (B803, B804 e B806), que já aparecem no evento forte.
 
 ## 7. Índices do ENOS
 

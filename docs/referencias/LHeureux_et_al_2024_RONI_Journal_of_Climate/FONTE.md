@@ -1,4 +1,4 @@
-# L'Heureux et al. (2024): artigo científico que propõe o RONI
+# L'Heureux et al. (2024): artigo científico que estende e avalia o índice relativo (RONI)
 
 > **Esta pasta não tem o PDF.** O download automático foi recusado pelo repositório da NOAA (erro 403), e o arquivo tem 25 MB. Para guardar a cópia, baixe o PDF pelo navegador no endereço abaixo e salve nesta pasta com o nome `LHeureux_et_al_2024_RONI.pdf`.
 

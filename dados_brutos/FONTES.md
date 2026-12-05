@@ -11,7 +11,7 @@ Todos os arquivos desta pasta são cópias originais, **sem nenhuma edição**. 
 | Recorte | Região Sul (PR, SC e RS): só os arquivos `INMET_S_*` de cada `.zip`, sem renomear |
 | Anos | 2010 e 2011 (`la_nina/`), 2013 e 2014 (`neutro/`), 2015 e 2016 (`forte/`), 2018 e 2019 (`fraco/`), 2026 (`2026/`, até 31/10/2026) |
 | Arquivos | 821 CSVs horários, um por estação e por ano (150 estações) |
-| Data de referência do download | **17/11/2026** para 2013 a 2026 (alguns arquivos foram baixados antes; até essa data o portal não havia publicado atualizações). **02/12/2026** para 2010 e 2011, baixados pela equipe |
+| Data de referência do download | **17/11/2026** para 2013, 2014, 2015, 2016, 2018, 2019 e 2026 (alguns arquivos foram baixados antes; até essa data o portal não havia publicado atualizações). **02/12/2026** para 2010 e 2011, baixados pela equipe |
 
 Para 2026, os meses seguintes a outubro precisam ser baixados de novo quando o INMET os publicar. Antes de substituir os arquivos, guardar a versão anterior e atualizar a data aqui.
 

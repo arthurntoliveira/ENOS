@@ -52,18 +52,18 @@ A limpeza (etapa 3) olha **cada hora de cada estação**. Um sensor de pressão 
 
 ### 4.2 Como foi descoberta
 
-Ao conferir as primeiras anomalias de 2026, Rio Grande (A802) mostrou pressão **6,1 hPa abaixo** do normal em julho, muito além da variação regional. A comparação com Jaguarão (A836), a vizinha, revelou o motivo:
+Ao conferir as primeiras anomalias de 2026, Rio Grande (A802) mostrou pressão **cerca de 6 hPa abaixo** do normal em julho, muito além da variação regional. A comparação com Jaguarão (A836), a vizinha, revelou o motivo:
 
 | Período | Diferença de pressão Rio Grande − Jaguarão (média mensal) |
 |---|---|
 | 2013 a 2019 | sempre entre **+2,6 e +3,3 hPa** |
-| 2026 | cai ao longo do ano: +0,7 em janeiro, +0,1 em abril, −1,1 em junho, −1,5 em julho, −1,3 em outubro |
+| 2026 | cai a partir de abril e fica negativa de maio em diante: +0,7 em janeiro, +0,8 em fevereiro, +0,5 em março, +0,1 em abril, −0,9 em maio, −1,1 em junho, −1,5 em julho, −0,6 em agosto, −1,3 em outubro |
 
 A diferença foi calculada só com as horas em que **as duas** estações mediram, a partir dos arquivos horários brutos. Setembro de 2026 tem poucas horas em comum e ficou de fora.
 
-As duas estações estão sob o mesmo tempo, então a diferença entre elas deveria ficar estável. Uma mudança de cerca de 4 hPa, que vai crescendo ao longo de 2026, indica **sensor desregulado**. A comparação com mais vizinhas (seção 4.3) mostrou que o defeito é de Rio Grande, e não de Jaguarão.
+As duas estações estão sob o mesmo tempo, então a diferença entre elas deveria ficar estável. Uma mudança de cerca de 4 hPa, que aparece ao longo de 2026, indica **sensor desregulado**. A comparação com mais vizinhas (seção 4.3) mostrou que o defeito é de Rio Grande, e não de Jaguarão.
 
-O caso oposto confirma o método. Erechim (A828) teve anomalia de −3,3 hPa em agosto de 2026, mas Passo Fundo (−3,1) e Teutônia (−3,0) também. A diferença Erechim − Passo Fundo ficou no padrão de sempre: entre −9,9 e −8,9 hPa de 2013 a 2019, e −9,7 hPa em agosto de 2026. Ali a pressão baixa foi **real**.
+O caso oposto confirma o método. Erechim (A828) teve anomalia de −3,3 hPa em agosto de 2026, mas Passo Fundo (−3,1) e Teutônia (−3,1) também. A diferença Erechim − Passo Fundo ficou no padrão de sempre: entre −9,9 e −8,9 hPa de 2013 a 2019, e −9,7 hPa em agosto de 2026. Ali a pressão baixa foi **real**.
 
 ### 4.3 Regra aplicada
 
@@ -73,20 +73,20 @@ Para cada estação, cada vizinha e cada mês:
 2. **Histórico do par:** a mediana da diferença diária de pressão (estação − vizinha) nos **eventos de referência**, no mesmo mês do ano. Exige pelo menos 60 dias em comum no histórico, e 20 dias do mesmo mês do ano (se não houver, usa todo o histórico do par). A La Niña e 2026 **não** entram no histórico: são os meses avaliados contra ele.
 3. **Desvio do mês:** a mediana da diferença diária no mês avaliado (pelo menos 10 dias em comum) menos o histórico do par.
 4. **Julgamento:** a estação é marcada se a **mediana dos desvios entre todas as suas vizinhas** passar de **2,5 hPa**, com pelo menos **2 vizinhas**. Com uma só não dá para saber qual das duas está errada. (Andrade et al., 2025, exigem 3 vizinhas; aqui são 2 para que mais estações possam ser conferidas.)
-5. **Repetição:** marca-se a pior estação do mês, ela é retirada das comparações, e o teste se repete até nenhuma passar do limite. Assim, uma estação com defeito não faz suas vizinhas parecerem defeituosas. Andrade et al. (2025, p. 6) também repetem os seus testes até não sobrar caso: "o processo é repetido iterativamente até que outliers não sejam mais identificados".
+5. **Repetição:** marca-se a pior estação do mês, ela é retirada das comparações, e o teste se repete até nenhuma passar do limite. Assim, uma estação com defeito não faz suas vizinhas parecerem defeituosas. A repetição até não sobrar caso também aparece em Andrade et al. (2025, p. 6), no filtro de valores discrepantes de cada estação: "o processo é repetido iterativamente até que outliers não sejam mais identificados". A retirada da pior estação a cada rodada é uma escolha deste estudo; os testes espaciais de Andrade et al. não fazem isso.
 
 **Por que usar a mediana:** a mediana não é puxada por poucos dias estranhos (um dia de frente fria passando numa estação antes da outra, por exemplo). Só um desvio que dura o mês todo, como o de um sensor desregulado, muda a mediana.
 
-**Por que 2,5 hPa:** nos eventos de referência, 99 % dos desvios entre pares ficam abaixo de **1,5 hPa** (mediana 0,1). O limite fica bem acima do que o tempo explica e abaixo dos defeitos encontrados (de 2,55 a 23,8 hPa). Também é uma escolha deste estudo, baseada nessa distribuição.
+**Por que 2,5 hPa:** nos eventos de referência, 99 % dos desvios entre pares ficam em até **1,5 hPa** (mediana 0,1). O limite fica bem acima do que o tempo explica. Os desvios marcados foram de 2,55 a 23,8 hPa. Também é uma escolha deste estudo, baseada nessa distribuição.
 
-**Base na literatura:** o documento da OMM sobre valores mensais (WMO/TD-No. 341, 1989, seção IV.2, p. 3) lista entre as causas **não climáticas** de mudança numa série a "Station/sensor relocation" (mudança de lugar da estação ou do sensor) e os "Instrument effects e.g. drift, calibration" (sensor desregulado), e recomenda comparar estações entre si para encontrá-las. O teste desta seção é uma forma dessa comparação.
+**Base na literatura:** o documento da OMM sobre valores mensais (WMO/TD-No. 341, 1989, seção IV.2, p. 3) lista entre as causas **não climáticas** de mudança numa série a "Station/sensor relocation" (mudança de lugar da estação ou do sensor) e os "Instrument effects e.g. drift, calibration" (sensor desregulado), e, na p. 4, admite a comparação entre estações para investigá-las ("*If desired, interstation comparisons may be made*"). O teste desta seção é uma forma dessa comparação.
 
 ### 4.4 O que é removido
 
 | Situação | O que sai |
 |---|---|
-| Pressão marcada e cabeçalho do arquivo **igual** ao dos eventos de referência | **Só a pressão** daquele mês (sensor com defeito) |
-| Pressão marcada e cabeçalho **diferente** (mais de 1 km ou mais de 10 m de altitude) | **Todas as variáveis** daquele mês: a estação **mudou de lugar**, e temperatura, umidade e chuva também passam a ser de outro local |
+| Pressão marcada e cabeçalho do arquivo **igual** ao do evento de referência mais recente da estação | **Só a pressão** daquele mês (sensor com defeito) |
+| Pressão marcada e cabeçalho **diferente** desse (mais de 1 km ou mais de 10 m de altitude). Quando a marcação é num evento de referência, a comparação é com os cabeçalhos de todos os outros eventos | **Todas as variáveis** daquele mês: a estação **mudou de lugar**, e temperatura, umidade e chuva também passam a ser de outro local |
 
 A diferença no cabeçalho sozinha **não** basta para dizer que a estação mudou: muitos cabeçalhos só ganharam mais casas decimais ou tiveram a altitude remedida. Curitibanos (A860), por exemplo, tem 118 m de diferença de altitude entre cabeçalhos, mas a pressão não mudou. Por isso a mudança só é considerada quando a pressão a confirma.
 
@@ -162,7 +162,7 @@ Para o **total** de chuva do mês, a OMM é mais rígida que a regra 3/5 (WMO/TD
 | **Média diária com a regra 3/5 (adotado)** | **157** | **47** | **120** |
 | Sem chuva | 198 | 85 | 130 |
 
-(Na coluna da La Niña, contando só os meses de estações que têm normal.)
+(Na coluna da La Niña, contando só os meses de estações que têm normal no cenário adotado. Nas outras colunas, a normal é a do próprio cenário.)
 
 **O que foi adotado:** a chuva entra como **média por dia medido**:
 
@@ -384,7 +384,7 @@ Os pontos 1 a 4 e 6 foram atendidos na etapa 5, de limpeza para o ReduzLab (`doc
 
    Três casos da La Niña passaram do maior valor dos outros eventos, e foram olhados um a um:
 
-   - **Torres, março de 2011** (Tmáx 2,28 °C abaixo e umidade 10,1 pontos acima das vizinhas). Torres fica no litoral, e duas das suas três vizinhas nesse mês (São Joaquim e Canela) ficam na serra, onde o tempo pode ser bem diferente. A umidade de Torres fica acima da das vizinhas em todos os 8 meses da La Niña em que ela é comparada (de +1,5 a +10,1 pontos), o que combina com o litoral. A Tmáx destoa só em março; nos outros meses fica entre −0,6 e +0,9 °C. No mesmo mês, a Tmín (+0,01 °C) e a pressão (+0,6 hPa) concordam com as vizinhas. Não há prova de defeito, e março não entra na comparação com 2026.
+   - **Torres, março de 2011** (Tmáx 2,28 °C abaixo e umidade 10,1 pontos acima das vizinhas). Torres fica no litoral, e duas das suas três vizinhas nesse mês (São Joaquim e Canela) ficam na serra, onde o tempo pode ser bem diferente. A umidade de Torres fica acima da das vizinhas em todos os 8 meses da La Niña em que ela é comparada (até +10,1 pontos), o que combina com o litoral. A Tmáx destoa só em março; nos outros meses fica entre −0,6 e +0,9 °C. No mesmo mês, a Tmín (+0,01 °C) e a pressão (+0,6 hPa) concordam com as vizinhas. Não há prova de defeito, e março não entra na comparação com 2026.
    - **Xanxerê, setembro de 2010** (chuva 7,7 mm/dia abaixo das vizinhas). Xanxerê somou 19,6 mm, com 30 dias medidos e 14 dias com chuva registrada. As 4 vizinhas usadas na conta (as que estão na base nesse mês) ficam ao sul e a oeste, e todas tiveram muita chuva: Erechim 195 mm, Frederico Westphalen 225 mm, Dionísio Cerqueira 124 mm e Passo Fundo 233 mm. Na base diária, as estações ao norte e a leste, que não entram na base nesse mês, também tiveram pouca chuva: Novo Horizonte 62 mm, Caçador 41 mm, e General Carneiro 18 mm em 22 dias medidos. Os dados indicam um contraste entre o sul e o norte da região, e Xanxerê fica no lado seco. Mas 19,6 mm em 14 dias com chuva é muito pouco por dia, e **não dá para descartar** um pluviômetro que registrava menos do que caía. Como as regras do estudo só removem com evidência de defeito (etapa 3), o mês foi **mantido**. Setembro entra na comparação com 2026, então este é **um** dos 120 pontos da La Niña de junho a outubro.
    - **São Gabriel, abril de 2011** (Tmáx 1,49 °C acima das vizinhas). É praticamente igual ao maior valor dos outros eventos (1,46 °C).
 

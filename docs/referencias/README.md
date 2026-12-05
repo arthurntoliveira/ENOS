@@ -11,7 +11,7 @@ Cada referência tem **uma pasta** com:
 |---|---|---|---|
 | `NOAA_NWS_2026a_PNS_26-05_RONI/` | NOAA/NWS (2026a). Comunicado oficial: RONI vira o índice oficial em 01/02/2026 | 1 | Sim |
 | `NOAA_NWS_2026b_Circular_Informativa_RONI/` | NOAA/NWS (2026b). Circular informativa sobre o RONI | 1 | Sim |
-| `LHeureux_et_al_2024_RONI_Journal_of_Climate/` | L'Heureux et al. (2024). Artigo científico que propõe o RONI | 1 | **Não** (ver o `FONTE.md`) |
+| `LHeureux_et_al_2024_RONI_Journal_of_Climate/` | L'Heureux et al. (2024). Artigo científico que estende e avalia o índice relativo (RONI) | 1 | **Não** (ver o `FONTE.md`) |
 | `CPTEC_INPE_Ocorrencia_El_Nino/` | CPTEC/INPE (s.d.). Tabela de ocorrência do El Niño | 1 | Sim |
 | `CPTEC_INPE_Ocorrencia_La_Nina/` | CPTEC/INPE (s.d.). Tabela de ocorrência da La Niña | 1 | Sim |
 | `Zahumensky_2004_WMO_QC_Estacoes_Automaticas/` | Zahumenský (2004), OMM. Controle de qualidade de estações automáticas | 3 | Sim |

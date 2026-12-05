@@ -29,15 +29,15 @@ A explicação está no código da própria plataforma (`app/core/data_processor
 2. usa como variável **todas as outras colunas numéricas** do arquivo;
 3. padroniza essas variáveis (se pedido) e roda o algoritmo.
 
-Ou seja, qualquer coluna numérica que estiver no arquivo **entra no cálculo**. A `base_analise.csv` tem 8 colunas numéricas além das 5 anomalias, e todas elas distorceriam o resultado (seção 3). Por isso foi preciso gerar um arquivo só com o que deve entrar.
+Ou seja, qualquer coluna numérica que estiver no arquivo **entra no cálculo**. A `base_analise.csv` tem 7 colunas numéricas além das 5 anomalias (latitude, longitude, altitude, ano, mês, RONI e ONI), e todas elas distorceriam o resultado (seção 3). Por isso foi preciso gerar um arquivo só com o que deve entrar.
 
-**O papel da coluna alvo.** Nos algoritmos **não supervisionados** (PCA, KPCA, t-SNE, Isomap e LLE), a coluna alvo **não entra no cálculo**: o algoritmo decide onde fica cada ponto olhando só para as variáveis, e a classe serve só para **pintar** os pontos no gráfico. É isso que permite perguntar "de qual grupo 2026 se aproxima" sem dar a resposta ao método. Os algoritmos **supervisionados** do ReduzLab (LDA e NCA) funcionam de outro jeito e não devem ser usados aqui (seção 6.3).
+**O papel da coluna alvo.** Nos algoritmos **não supervisionados** usados no estudo (PCA e Isomap), a coluna alvo **não entra no cálculo das coordenadas**: o algoritmo decide onde fica cada ponto olhando só para as variáveis. A classe serve para **pintar** os pontos no gráfico e para as métricas de agrupamento que a plataforma calcula depois da projeção (silhueta e Davies-Bouldin). É isso que permite perguntar "de qual grupo 2026 se aproxima" sem dar a resposta ao método. Os algoritmos **supervisionados** do ReduzLab (LDA e NCA) funcionam de outro jeito e não foram usados (seção 6.3).
 
 ## 3. Quais colunas ficam e por quê
 
 | Coluna | Fica? | Motivo |
 |---|---|---|
-| `classe` | **Sim, como coluna alvo** | Pinta os pontos: la nina, neutro, fraco, forte ou "em estudo" (2026/27). Não entra no cálculo (seção 2) |
+| `classe` | **Sim, como coluna alvo** | Pinta os pontos: la nina, neutro, fraco, forte ou "em estudo" (2026/27). Não entra no cálculo das coordenadas (seção 2) |
 | `anom_chuva_mm_dia`, `anom_tmax_c`, `anom_tmin_c`, `anom_ur_pct`, `anom_pressao_hpa` | **Sim, como variáveis** | São a medida do comportamento do clima em cada estação e mês (etapa 4, seções 5 e 6) |
 | `roni`, `oni` | Não | Dizem qual é o evento. Como variável, aproximariam os pontos pelo valor do índice, e o resultado seria **circular** (etapa 4, seção 2). Além disso, estão vazias em outubro de 2026 |
 | `ano` | Não | Separa os eventos sozinha (2010 ≠ 2013 ≠ 2015 ≠ 2018 ≠ 2026), sem dizer nada sobre o clima |
@@ -119,7 +119,8 @@ Na versão completa, cada mês tem a mesma quantidade de linhas nos três evento
 | Coluna alvo (*Target Column*) | `classe` | Pinta os pontos pelos 5 grupos |
 | Amostragem (*sample rate*) | **100 %** | Abaixo de 100 % o ReduzLab sorteia uma parte das linhas. Com só 47 linhas de 2026, perder pontos enfraqueceria a comparação |
 | Padronização (*scaler*) | **`standard`** | Ver seção 6.2 |
-| Semente (`random_state`), quando houver | Um número fixo, anotado | Ver seção 6.4 |
+| Dimensão (*Output Dimension*) | **2** | Gráfico no plano |
+| Parâmetros do Isomap | **10 vizinhos**, métrica `minkowski` (euclidiana), `eigen_solver` e `path_method` em `auto` (padrões da plataforma) | Ver seção 6.4 |
 
 ### 6.2 Por que padronizar
 
@@ -137,16 +138,21 @@ A padronização é calculada pelo ReduzLab com **todas as linhas do arquivo**, 
 
 | Algoritmo no ReduzLab | Tipo | Usar? |
 |---|---|---|
-| PCA | não supervisionado, linear | **Sim**. É o mais fácil de interpretar: mostra quanto cada variável pesa em cada eixo |
-| KPCA, Isomap, LLE, t-SNE | não supervisionados, não lineares | **Sim**, para conferir se a conclusão do PCA se mantém |
+| PCA | não supervisionado, linear | **Sim, método principal**. É o mais fácil de interpretar: mostra quanto cada variável pesa em cada eixo |
+| Isomap | não supervisionado, não linear | **Sim**, para conferir se a conclusão do PCA depende da hipótese de linearidade |
+| KPCA | não supervisionado | **Não**. Com o kernel padrão (`linear`), dá o mesmo resultado do PCA; com kernel não linear, depende de um parâmetro (`gamma`) sem critério objetivo de escolha |
+| t-SNE, LLE | não supervisionados, não lineares | **Não**. Priorizam a estrutura local dos dados, e a pergunta do estudo depende da distância entre os grupos |
 | LDA, NCA | **supervisionados** | **Não** |
 
-**Por que não usar LDA e NCA:** esses métodos usam a coluna alvo **no cálculo**. Eles procuram justamente os eixos que **mais separam as classes informadas**. Com eles, os grupos sairiam separados porque o método foi instruído a separá-los, e não porque os dados são diferentes. Além disso, tratariam "em estudo" como uma classe própria e a afastariam das outras de propósito, o que é o contrário da pergunta do estudo (de qual grupo 2026 se aproxima).
+**Decisão da equipe (04/12/2026):** a análise usa só o PCA e o Isomap. O t-SNE chegou a ser rodado, mas foi descartado porque não seria útil na análise: ele prioriza a estrutura local dos dados, enquanto o Isomap modela principalmente as grandes distâncias geodésicas (van der Maaten e Hinton, 2008, p. 2580 e 2598).
+
+**Por que LDA e NCA não foram usados:** esses métodos usam a coluna alvo **no cálculo**. Eles procuram justamente os eixos que **mais separam as classes informadas**. Com eles, os grupos sairiam separados porque o método foi instruído a separá-los, e não porque os dados são diferentes. Além disso, tratariam "em estudo" como uma classe própria e a afastariam das outras de propósito, o que é o contrário da pergunta do estudo (de qual grupo 2026 se aproxima).
 
 ### 6.4 Reprodutibilidade
 
-- O PCA dá sempre o mesmo resultado com os mesmos dados.
-- t-SNE, LLE e KPCA podem dar resultados diferentes a cada execução. Por isso é preciso **fixar a semente** (`random_state`) e anotar todos os parâmetros usados (dimensão, perplexidade, número de vizinhos etc.) junto com cada figura.
+- O PCA e o Isomap são determinísticos: dão sempre o mesmo resultado com os mesmos dados e parâmetros. Não há semente a fixar.
+- O ReduzLab não grava os parâmetros no HTML do gráfico. Por isso eles estão anotados na seção 6.1 e no `README.md`.
+- Os gráficos `graficos/PCA.html` e `graficos/Isomap.html` foram reproduzidos fora da plataforma (scikit-learn, mesma padronização e mesmos parâmetros): as coordenadas de todos os pontos coincidem com as dos gráficos.
 
 ## 7. Como saber de qual estação e mês é cada ponto
 
