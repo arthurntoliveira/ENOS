@@ -19,6 +19,7 @@
 |---|---|
 | Registro consultado | OpenAlex: <https://openalex.org/W2121044470> (dados bibliográficos e resumo) |
 | Data da consulta | 05/12/2026 |
+| Número (fascículo) | Não confirmado. Em 07/12/2026, OpenAlex e zbMATH Open (Zbl 0402.62058) trazem v. 6, p. 65–70, sem o número do fascículo, e o artigo não está no Crossref. O "n. 2" aparece só em fonte secundária (Wikipedia, que remete a JSTOR 4615733); a página do JSTOR recusou o acesso automático. Por isso a citação abaixo não tem o número; a equipe pode conferir no JSTOR e acrescentar "n. 2" |
 | O que foi lido | Dados bibliográficos e resumo. **O texto completo não foi lido.** A regra de cálculo usada no script está conferida também no resumo de Shaffer (1986), *Journal of the American Statistical Association*, v. 81, n. 395, p. 826–831, DOI 10.1080/01621459.1986.10478341, que descreve o procedimento de Holm passo a passo. |
 
 ## Como citar (ABNT)

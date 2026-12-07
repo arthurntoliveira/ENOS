@@ -32,6 +32,6 @@ ANDERSON, M. J. A new method for non-parametric multivariate analysis of varianc
 |---|---|
 | Para dados multivariados, "Non-parametric methods, based on permutation tests, are preferable" aos análogos multivariados tradicionais, cujas suposições são rígidas demais | Etapa 6, seção 5.1: por que um teste de permutação |
 | A estatística "is calculated directly from any symmetric distance or dissimilarity matrix" e os "P-values are then obtained using permutations" | Etapa 6, seção 5.1: a lógica do teste (estatística calculada de distâncias; p-valor por permutação de rótulos) |
-| O método trata desenhos "factorial and hierarchical (nested)" | Etapa 6, seção 5.2: restringir as permutações à estrutura dos dados (estratos) |
+| O artigo dá exemplos do método "for tests involving several factors, including factorial and hierarchical (nested) designs and tests of interactions". O resumo **não** diz como as permutações são feitas nesses desenhos | Etapa 6, seção 5.2: só como registro de que o método já foi aplicado a desenhos hierárquicos. Restringir as permutações à estrutura dos dados (estratos) é uma escolha deste estudo, justificada na etapa 6, e não algo atribuído a este artigo |
 
 **Observação.** A etapa 6 usa a **lógica** da PERMANOVA (distâncias + permutação), mas não a estatística pseudo-F dela: a estatística da etapa 6 é a distância entre os centroides, que responde diretamente à pergunta do estudo.

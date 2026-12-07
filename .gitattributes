@@ -1,4 +1,4 @@
 # Guarda todos os arquivos exatamente como estão, sem converter o fim de linha (LF/CRLF).
-# Sem isto, o git pode alterar os bytes dos dados brutos ao clonar no Windows, e o SHA-256
-# registrado em dados_brutos/FONTES.md deixaria de conferir.
+# Sem isto, o git pode alterar os bytes dos dados brutos ao clonar no Windows, e os SHA-256
+# registrados em dados_brutos/FONTES.md (dos índices ENOS) deixariam de conferir.
 * -text

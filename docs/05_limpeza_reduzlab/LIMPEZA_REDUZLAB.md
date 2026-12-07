@@ -4,21 +4,21 @@
 > Nenhum valor é recalculado nem alterado: esta etapa só **escolhe colunas e linhas**.
 > Script: `scripts/limpeza_reduzlab.py`. Saídas: `dados_processados/limpeza_reduzlab/`.
 > Esta etapa só **prepara** os dados. A análise propriamente dita (rodar a redução de dimensionalidade e interpretar os gráficos) fica para a etapa 7 (análise dos resultados); a distância numérica entre as temporadas, com testes estatísticos, está na etapa 6 (`docs/06_distancia_centroides/`); as seções 6 e 11 registram o que ela precisa respeitar.
-> Números deste documento: dados de 2026 até 30/11/2026 (download de 05/12/2026).
+> Números deste documento: dados de 2026 até 30/11/2026 (download de 05/12/2026), com a correção do controle de qualidade da chuva feita na etapa 3 em 07/12/2026.
 
 ---
 
 ## 1. Caminho dos dados nesta etapa
 
 ```
-base_analise.csv (etapa 4) — 1 689 linhas, 19 colunas, 5 eventos
+base_analise.csv (etapa 4) — 1 679 linhas, 19 colunas, 5 eventos
   │
   ├─ 1. só os meses em que 2026/27 tem dados (junho a novembro) ... seção 4
   ├─ 2. duas versões: todas as estações / mesmas estações ......... seção 5
   └─ 3. só 6 colunas: classe + 5 anomalias ........................ seção 3
   │
   ▼
-entrada_reduzlab.csv                  (819 linhas)
+entrada_reduzlab.csv                  (809 linhas)
 entrada_reduzlab_mesmas_estacoes.csv  (280 linhas)
 ```
 
@@ -60,7 +60,7 @@ Exemplo real, Porto Alegre (A801) em junho:
 | fraco | 0,41 | −1,08 | −1,12 | 1,7 | 0,5 |
 | em estudo | −3,75 | −1,54 | −0,45 | 1,9 | 1,3 |
 
-Cada linha vira **um ponto** no gráfico do ReduzLab. O exemplo também mostra que um ponto isolado não resume o evento: em Porto Alegre, junho de 2010 foi chuvoso, embora a La Niña, em média, tenha sido a mais seca nos meses comparados, de junho a novembro (média da anomalia de chuva de −1,78 mm/dia; etapa 4, seção 8.3).
+Cada linha vira **um ponto** no gráfico do ReduzLab. O exemplo também mostra que um ponto isolado não resume o evento: em Porto Alegre, junho de 2010 foi chuvoso, embora a La Niña, em média, tenha sido a mais seca nos meses comparados, de junho a novembro (média da anomalia de chuva de −1,75 mm/dia na versão completa; etapa 4, seção 8.3).
 
 **Por que "la nina" sem acento:** o arquivo é lido por outros programas (o ReduzLab e o navegador que desenha o gráfico). Sem acento, não há risco de o nome aparecer com caracteres trocados por diferença de codificação.
 
@@ -81,11 +81,13 @@ Na versão completa, os eventos **não têm as mesmas estações**:
 | | Eventos de referência (cada um) | La Niña 2010/11 | 2026/27 |
 |---|---|---|---|
 | Estações | 56 (RS 30, SC 13, PR 13) | 46 (RS 26, SC 12, PR 8) | 29 (RS 20, SC 5, PR 4) |
-| Linhas | 198 | 153 | 72 |
+| Linhas | 196 | 149 | 72 |
 
 2026 está concentrado no RS (56 das 72 linhas). Se o RS tiver tido um comportamento diferente de PR e SC, os pontos de 2026 podem parecer diferentes dos outros só por causa **de onde** estão as estações, e não por causa do evento.
 
-Para controlar isso, foi gerada uma segunda versão em que **todos os eventos têm exatamente as mesmas estações nos mesmos meses**. Se as duas versões apontarem para a mesma conclusão, ela não depende da composição da rede. Se apontarem para conclusões diferentes, isso precisa ser investigado e relatado.
+Para controlar isso, foi gerada uma segunda versão em que **todos os eventos têm exatamente as mesmas estações nos mesmos meses**. Se as duas versões apontarem para a mesma conclusão, ela não depende da diferença de estações entre as temporadas. Se apontarem para conclusões diferentes, isso precisa ser investigado e relatado.
+
+A versão mesmas estações **não** corrige a concentração no RS: ela fica com as estações de 2026, e 48 das suas 56 linhas por temporada (86 %) são do RS; do PR, só entram 2 estações (seção 5.3). Ela descreve, sobretudo, o RS.
 
 ### 5.2 Como cada versão é montada
 
@@ -116,12 +118,15 @@ As datas de fundação são as do cabeçalho dos arquivos do INMET em `dados_bru
 
 | | Versão completa | Versão mesmas estações |
 |---|---|---|
-| Linhas | **819** | **280** |
-| la nina / neutro / forte / fraco / em estudo | 153 / 198 / 198 / 198 / 72 | 56 / 56 / 56 / 56 / 56 |
+| Linhas | **809** | **280** |
+| la nina / neutro / forte / fraco / em estudo | 149 / 196 / 196 / 196 / 72 | 56 / 56 / 56 / 56 / 56 |
 | Estações | 56 (RS 30, SC 13, PR 13) | 24 (RS 17, SC 5, PR 2) |
-| Linhas por mês (jun, jul, ago, set, out, nov) | 94, 104, 133, 145, 164, 179 | 30, 10, 45, 45, 55, 95 |
+| Linhas de 2026/27 no RS | 56 de 72 (78 %) | 48 de 56 (86 %) |
+| Linhas por mês (jun, jul, ago, set, out, nov) | 94, 104, 133, 145, 159, 174 | 30, 10, 45, 45, 55, 95 |
 
 Na versão completa, cada mês tem a mesma quantidade de linhas nos três eventos de referência (etapa 4, seção 8.1). Na versão mesmas estações, isso vale para os cinco eventos. Julho tem poucas linhas na versão mesmas estações (2 por evento) por causa da falha geral de julho de 2026 (etapa 2, seção 5.3).
+
+Até 07/12/2026, a versão completa tinha 819 linhas. A correção do controle de qualidade da chuva na etapa 3 (regra R7 aplicada de forma iterativa e nova regra R8) tirou 10 linhas: Castro (A819) em novembro e Foz do Iguaçu (A846) em outubro, nas 4 temporadas que não são 2026/27, e Xanxerê (A858) em outubro e novembro de 2010. Nenhuma delas é de 2026/27 nem entra na versão mesmas estações, que ficou idêntica (seção 8).
 
 ## 6. Como usar no ReduzLab
 
@@ -142,11 +147,11 @@ As 5 anomalias têm unidades e espalhamentos diferentes. Desvio padrão de cada 
 
 | Chuva (mm/dia) | Tmáx (°C) | Tmín (°C) | Umidade (pontos %) | Pressão (hPa) |
 |---|---|---|---|---|
-| 2,83 | 1,28 | 1,29 | 3,98 | 0,94 |
+| 2,80 | 1,28 | 1,29 | 3,96 | 0,94 |
 
-Sem padronização, os algoritmos dão mais peso a quem varia mais em números absolutos: a umidade valeria mais de 4 vezes a pressão só por causa da unidade. A padronização `standard` (média 0 e desvio padrão 1 em cada variável) dá **o mesmo peso às 5 variáveis**.
+Sem padronização, os algoritmos dão mais peso a quem varia mais em números absolutos: o desvio padrão da umidade é cerca de 4,2 vezes o da pressão e, como a distância euclidiana soma os **quadrados** das diferenças, a umidade pesaria cerca de 18 vezes mais que a pressão na distância ao quadrado, só por causa da unidade. A padronização `standard` (média 0 e desvio padrão 1 em cada variável) dá **o mesmo peso às 5 variáveis**.
 
-A padronização é calculada pelo ReduzLab com **todas as linhas do arquivo**, incluindo as da La Niña e de 2026. Na versão completa, 2026 é minoria (72 de 819), e a média e o desvio padrão vêm principalmente dos outros eventos. Na versão mesmas estações, cada evento pesa um quinto.
+A padronização é calculada pelo ReduzLab com **todas as linhas do arquivo**, incluindo as da La Niña e de 2026. Na versão completa, 2026 é minoria (72 de 809), e a média e o desvio padrão vêm principalmente dos outros eventos. Na versão mesmas estações, cada evento pesa um quinto.
 
 ### 6.3 Quais algoritmos usar
 
@@ -166,8 +171,8 @@ A padronização é calculada pelo ReduzLab com **todas as linhas do arquivo**, 
 
 - O PCA e o Isomap são determinísticos: dão sempre o mesmo resultado com os mesmos dados e parâmetros. Não há semente a fixar.
 - O ReduzLab não grava os parâmetros no arquivo do gráfico (HTML ou PNG). Por isso eles estão anotados na seção 6.1 e no `README.md`.
-- Os gráficos da **versão completa** foram gerados em 05/12/2026 com esta base (dados até 30/11/2026) e a configuração da seção 6.1: `graficos/PCA.html` e `graficos/ISOMAP.html`, com os 819 pontos. Os da versão mesmas estações ainda não foram gerados. Os gráficos feitos com a base anterior (dados até 31/10/2026) foram descartados.
-- Para conferir um gráfico fora da plataforma, basta repetir a conta com o scikit-learn. Feito em 05/12/2026 para os dois gráficos da versão completa, com o scikit-learn 1.9.1: as coordenadas de todos os pontos coincidiram (maior diferença da ordem de 10⁻¹⁴, a menos do sinal de cada eixo). A conta é `StandardScaler` e depois `PCA` ou `Isomap`, com os parâmetros da seção 6.1. Com 10 vizinhos, o grafo de vizinhança do Isomap fica conectado nas duas versões (um só componente; o scikit-learn 1.9.1 não emite aviso).
+- Os quatro gráficos foram gerados em 07/12/2026 com a configuração da seção 6.1, a partir das entradas atuais: `graficos/PCA.html` e `graficos/ISOMAP.html` (versão completa, 809 pontos) e `graficos/PCA Mesmas Estações.html` e `graficos/ISOMAP Mesmas Estações.html` (versão mesmas estações, 280 pontos). Os gráficos anteriores (versão completa de 819 linhas, anterior à correção da chuva na etapa 3, e os feitos com dados até 31/10/2026) foram descartados.
+- Para conferir um gráfico fora da plataforma, basta repetir a conta com o scikit-learn: `StandardScaler` e depois `PCA` ou `Isomap`, com os parâmetros da seção 6.1. Feito em 07/12/2026 para os quatro gráficos, com o scikit-learn 1.7.1 (a versão do ambiente do ReduzLab): as coordenadas de todos os pontos coincidiram, inclusive no sinal (maior diferença da ordem de 10⁻¹⁴). Com 10 vizinhos, o grafo de vizinhança do Isomap fica conectado nas duas versões (um só componente, sem aviso do scikit-learn).
 
 ## 7. Como saber de qual estação e mês é cada ponto
 
@@ -185,12 +190,13 @@ Isso permite, depois, verificar se os pontos se agrupam por estado, por mês ou 
 | Conferência | Resultado |
 |---|---|
 | Valores dos arquivos de entrada iguais aos da `base_analise.csv`, na mesma ordem | Idênticos (nenhum valor alterado) |
-| Linhas da versão anterior (dados até 31/10/2026: 638 na versão completa e 180 na mesmas estações) | Todas continuam, na mesma ordem relativa. Os valores só mudaram em linhas de outubro de 2026 (14 na versão completa, 10 delas na mesmas estações): a chuva em 14 e a umidade em 5. Motivo: antes, 31/10/2026 era o último dia do arquivo e ficava sem chuva por construção (etapa 3, seção 5); agora esse dia está completo. Pelo mesmo motivo, Erechim e General Carneiro passaram a ter outubro de 2026 válido |
+| Linhas da versão anterior (dados até 31/10/2026: 638 na versão completa e 180 na mesmas estações) | Todas continuam, na mesma ordem relativa. Os valores só mudaram em linhas de outubro de 2026 (14 na versão completa, 10 delas na mesmas estações): a chuva em 14 e a umidade em 5. Motivo: antes, 31/10/2026 era o último dia do arquivo e ficava sem chuva por construção (etapa 3, seção 5); agora esse dia está completo. Pelo mesmo motivo, Erechim e General Carneiro passaram a ter outubro de 2026 válido. (Conferência de 05/12/2026, anterior à correção da chuva de 07/12/2026; linha abaixo) |
+| Linhas da versão de 05/12/2026 (819 na completa), antes da correção da chuva na etapa 3 (07/12/2026) | Versão completa: as 809 linhas atuais são 809 das 819 anteriores, na mesma ordem relativa e com os mesmos valores; saem as 10 linhas listadas na seção 5.3. Versão mesmas estações: idêntica byte a byte |
 | Anomalias vazias | Nenhuma |
 | Linhas repetidas (evento, estação, ano, mês) | Nenhuma |
 | Versão mesmas estações: cada estação + mês aparece uma vez em cada um dos 5 eventos | Sim (o script para com erro se não valer) |
-| Leitura pelo próprio código do ReduzLab (`validate_dataframe` e `process_data_for_reduction`, commit `e3c10a8`), com coluna alvo `classe`, 100 % e `standard` | Sem valores vazios; as variáveis usadas são **exatamente as 5 anomalias**; depois da padronização, média 0 e desvio padrão 1 |
-| Script rodado de novo numa cópia de `dados_brutos/` e `scripts/` (05/12/2026) | Os dois arquivos de entrada saíram idênticos byte a byte aos do repositório |
+| Leitura pelo próprio código do ReduzLab (`validate_dataframe` e `process_data_for_reduction`, commit `e3c10a8`), com coluna alvo `classe`, 100 % e `standard` (05/12/2026, com a versão completa de 819 linhas) | Sem valores vazios; as variáveis usadas são **exatamente as 5 anomalias**; depois da padronização, média 0 e desvio padrão 1 |
+| Script rodado de novo numa cópia de `dados_brutos/` e `scripts/` (05/12/2026, antes da correção da chuva) | Os dois arquivos de entrada saíram idênticos byte a byte aos do repositório naquela data |
 
 As duas últimas conferências foram feitas fora do repositório, chamando as funções do ReduzLab diretamente ou rodando os scripts numa cópia, e não deixaram arquivos.
 
@@ -198,7 +204,7 @@ As duas últimas conferências foram feitas fora do repositório, chamando as fu
 
 | Arquivo | Conteúdo |
 |---|---|
-| `entrada_reduzlab.csv` | Versão completa: 819 linhas × 6 colunas |
+| `entrada_reduzlab.csv` | Versão completa: 809 linhas × 6 colunas |
 | `entrada_reduzlab_mesmas_estacoes.csv` | Versão com as mesmas estações e meses nos 5 eventos: 280 linhas × 6 colunas |
 
 Formato: CSV separado por vírgula, ponto como separador decimal, primeira linha com o nome das colunas. É o formato que o ReduzLab lê (`pd.read_csv` com as opções padrão, em `app/utils/data_preview.py`).
@@ -209,7 +215,7 @@ Formato: CSV separado por vírgula, ponto como separador decimal, primeira linha
 python scripts/limpeza_reduzlab.py
 ```
 
-Requer Python 3 com `pandas`. Lê `dados_processados/montagem_base/base_analise.csv` e reescreve os dois arquivos em `dados_processados/limpeza_reduzlab/`. Leva cerca de 1 segundo e mostra na tela as contagens da seção 5.3.
+Requer Python 3 com as versões de `requirements.txt` (aqui, só o `pandas` é usado). Lê `dados_processados/montagem_base/base_analise.csv` e reescreve os dois arquivos em `dados_processados/limpeza_reduzlab/`. Leva cerca de 1 segundo e mostra na tela as contagens da seção 5.3.
 
 **Quando houver dados novos de 2026:** rodar `scripts/limpeza.py`, depois `scripts/montagem_base.py` e por fim este script. Os meses novos entram sozinhos nas duas versões.
 
@@ -217,10 +223,12 @@ Requer Python 3 com `pandas`. Lê `dados_processados/montagem_base/base_analise.
 
 **Inclusão de novembro de 2026 (05/12/2026):** o script não mudou. Novembro entrou sozinho pela coluna `comparavel_2026` (seção 4). A versão completa passou de 638 para 819 linhas e a mesmas estações, de 180 para 280.
 
+**Correção da chuva na etapa 3 (07/12/2026):** o script não mudou. A versão completa passou de 819 para 809 linhas (seção 5.3); a mesmas estações não mudou. Os gráficos do ReduzLab da versão completa foram gerados de novo e conferidos no mesmo dia (seção 6.4).
+
 ## 11. Cuidados para a interpretação (etapa 7)
 
-1. **Os pontos não são independentes.** A mesma estação aparece em vários eventos, e estações vizinhas sofrem o mesmo tempo. Uma nuvem com 198 pontos não equivale a 198 observações independentes. A comparação deve ser lida pelo **posicionamento dos grupos**, e não pela quantidade de pontos.
-2. **2026/27 tem poucos pontos** (72) e está concentrado no RS. Por isso a versão mesmas estações deve sempre ser comparada com a completa (seção 5.1).
+1. **Os pontos não são independentes.** A mesma estação aparece em vários eventos, e estações vizinhas sofrem o mesmo tempo. Uma nuvem com 196 pontos não equivale a 196 observações independentes. A comparação deve ser lida pelo **posicionamento dos grupos**, e não pela quantidade de pontos.
+2. **2026/27 tem poucos pontos** (72) e está concentrado no RS. Por isso a versão mesmas estações deve sempre ser comparada com a completa (seção 5.1). As duas descrevem sobretudo o RS (56 de 72 e 48 de 56 linhas de 2026/27; seção 5.3).
 3. **As anomalias são em relação à média dos 3 eventos de referência** (etapa 4, seção 6). Nos eventos de referência, elas somam zero em cada estação e mês. Por isso esses três grupos ficam, por construção, espalhados em volta de um mesmo centro, e o que importa é **a direção** em que cada um se afasta desse centro e de qual deles 2026 fica mais perto.
 4. **A La Niña e 2026 não ajudam a calcular a normal**, então podem parecer mais espalhados que os eventos de referência só por causa da conta (etapa 4, seção 6.4). De junho a novembro, a La Niña tem espalhamento parecido com o dos eventos de referência, e 2026 é mais espalhado na chuva e na pressão. Por isso a comparação deve usar **a posição e a direção** dos grupos, e não o tamanho das nuvens.
 5. **A La Niña é um contraste, não uma resposta.** 2026/27 já é um El Niño; a La Niña serve para mostrar qual direção do gráfico corresponde a "mais La Niña" (etapa 1, seção 6.6). Ela vem de um ano anterior à normal (2010/11), e isso pode afetar um pouco as temperaturas (etapa 4, limitação 7).

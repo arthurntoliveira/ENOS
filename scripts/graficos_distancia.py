@@ -62,8 +62,14 @@ def num(valor, casas=2):
 
 
 def valor_p(p):
-    """p com 3 casas; abaixo de 0,01, com 4, como no documento (o menor p de Monte Carlo é 0,0001, nunca zero)."""
-    return num(p, 3 if p >= 0.01 else 4)
+    """p com 3 casas; abaixo de 0,01, com 4; abaixo de 0,0001, "< 0,0001" (o menor p de Monte Carlo é 1e-6, nunca zero)."""
+    return "< 0,0001" if p < 0.0001 else num(p, 3 if p >= 0.01 else 4)
+
+
+def igual_p(p):
+    """Texto que vem depois de "p": "= 0,156" ou "< 0,0001"."""
+    texto = valor_p(p)
+    return texto if texto.startswith("<") else f"= {texto}"
 
 
 VIRGULA = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",").replace("-", "−"))
@@ -201,9 +207,9 @@ def grafico_acaso(resultados):
             ax.set_ylim(0, alturas.max() * 1.6)  # espaço livre em cima para o texto
             ax.axvline(d_obs, color=TINTA, linewidth=2)
             t = testes.loc[(ref, esquema)]
-            texto = f"observada = {num(d_obs)}\np = {valor_p(t['p'])}"
+            texto = f"observada = {num(d_obs)}\np {igual_p(t['p'])}"
             if not np.isnan(t["p_holm"]):
-                texto += f"\np (Holm) = {valor_p(t['p_holm'])}"
+                texto += f"\np (Holm) {igual_p(t['p_holm'])}"
             # Texto do lado oposto ao da linha observada, para não cobri-la.
             textos.append((ax, d_obs, texto))
             ax.xaxis.set_major_formatter(VIRGULA)
@@ -222,11 +228,12 @@ def grafico_acaso(resultados):
                 ha="right" if direita else "left")
     fig.suptitle("Distância observada (linha preta) × distâncias obtidas trocando os rótulos ao acaso (barras)",
                  x=0.01, ha="left", fontsize=10)
+    m = len(resultados["mesmas_estacoes"]["info"]["meses"])
     fig.text(0.01, -0.02,
              "p = fração das trocas com distância maior ou igual à observada. Linha preta no meio das barras: "
              "distância comum sob o acaso (p alto); na ponta direita: rara (p baixo).\n"
-             "Na primeira linha há só 64 trocas possíveis (32 distâncias distintas): com 6 meses, o menor p "
-             "possível é 1/32. Holm só nas 3 respostas possíveis; a La Niña é contraste.",
+             f"Na primeira linha há só {2 ** m} trocas possíveis ({2 ** (m - 1)} distâncias distintas): com {m} meses, "
+             f"o menor p possível é 1/{2 ** (m - 1)}. Holm só nas 3 respostas possíveis; a La Niña é contraste.",
              fontsize=7.5, color=TINTA_2)
     fig.tight_layout()
     gravar(fig, "3_distribuicao_acaso")

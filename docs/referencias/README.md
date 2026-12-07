@@ -17,6 +17,7 @@ Cada referência tem **uma pasta** com:
 | `Zahumensky_2004_WMO_QC_Estacoes_Automaticas/` | Zahumenský (2004), OMM. Controle de qualidade de estações automáticas | 3 | Sim |
 | `Andrade_et_al_2025_Controle_Qualidade_INMET/` | Andrade et al. (2025). Controle de qualidade dos dados do INMET | 3 e 4 | Sim |
 | `WMO_1989_TD341_Normais_Mensais/` | OMM (1989), WMO-TD/No. 341. Cálculo de valores mensais e normais | 4 | Sim |
+| `van_der_Maaten_Hinton_2008_t-SNE_JMLR/` | van der Maaten e Hinton (2008). Visualização de dados com o t-SNE | 5 | **Não** (o PDF foi lido, mas não guardado; ver o `FONTE.md`) |
 | `Anderson_2001_PERMANOVA_Austral_Ecology/` | Anderson (2001). Análise de variância multivariada não paramétrica por permutação | 6 | **Não** (só o resumo foi lido) |
 | `Wilks_1997_Testes_Reamostragem_Journal_of_Climate/` | Wilks (1997). Testes de reamostragem para campos autocorrelacionados | 6 | **Não** (só o resumo foi lido) |
 | `Livezey_Chen_1983_Significancia_de_Campo_MWR/` | Livezey e Chen (1983). Significância de campo e dependência entre estações | 6 | **Não** (só o resumo foi lido) |
@@ -32,5 +33,5 @@ Os **dados** usados (arquivos horários do INMET e índices RONI e ONI da NOAA) 
 
 Estas obras aparecem nos documentos porque **outra referência** as cita. Elas não foram lidas neste estudo e não têm pasta:
 
-- TRENBERTH, K. E. The Definition of El Niño. *Bulletin of the American Meteorological Society*, v. 78, p. 2771–2777, 1997. Citada pelo CPTEC/INPE como base do seu método.
-- DURRE, I. et al. Comprehensive automated quality assurance of daily surface observations. *Journal of Applied Meteorology and Climatology*, v. 49, n. 8, 2010. Citada por Andrade et al. (2025).
+- TRENBERTH, K. E. The Definition of El Niño. *Bulletin of the American Meteorological Society*, v. 78, n. 12, p. 2771–2777, 1997. Citada pelo CPTEC/INPE como base do seu método.
+- DURRE, I.; MENNE, M. J.; GLEASON, B. E.; HOUSTON, T. G.; VOSE, R. S. Comprehensive Automated Quality Assurance of Daily Surface Observations. *Journal of Applied Meteorology and Climatology*, v. 49, n. 8, p. 1615–1633, 2010. Citada por Andrade et al. (2025).

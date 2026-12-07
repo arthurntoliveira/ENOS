@@ -1,13 +1,13 @@
 versao,referencia,papel,esquema,exato,n_permutacoes,p_minimo_possivel,p,p_holm
-completa,neutro,resposta,dentro_do_mes,False,9999,0.00010,0.00010,0.00030
-completa,fraco,resposta,dentro_do_mes,False,9999,0.00010,0.00010,0.00030
-completa,forte,resposta,dentro_do_mes,False,9999,0.00010,0.00010,0.00030
-completa,la nina,contraste,dentro_do_mes,False,9999,0.00010,0.00010,
-mesmas_estacoes,neutro,resposta,mes_inteiro,True,64,0.03125,0.15625,0.46875
-mesmas_estacoes,neutro,resposta,estacao_mes,False,9999,0.00010,0.00010,0.00030
-mesmas_estacoes,fraco,resposta,mes_inteiro,True,64,0.03125,0.71875,1.00000
-mesmas_estacoes,fraco,resposta,estacao_mes,False,9999,0.00010,0.08320,0.08320
-mesmas_estacoes,forte,resposta,mes_inteiro,True,64,0.03125,0.53125,1.00000
-mesmas_estacoes,forte,resposta,estacao_mes,False,9999,0.00010,0.00080,0.00160
-mesmas_estacoes,la nina,contraste,mes_inteiro,True,64,0.03125,0.09375,
-mesmas_estacoes,la nina,contraste,estacao_mes,False,9999,0.00010,0.00010,
+completa,neutro,resposta,dentro_do_mes,False,999999,0.0000010,0.0000010,0.0000030
+completa,fraco,resposta,dentro_do_mes,False,999999,0.0000010,0.0000080,0.0000080
+completa,forte,resposta,dentro_do_mes,False,999999,0.0000010,0.0000010,0.0000030
+completa,la nina,contraste,dentro_do_mes,False,999999,0.0000010,0.0000010,
+mesmas_estacoes,neutro,resposta,mes_inteiro,True,64,0.0312500,0.1562500,0.4687500
+mesmas_estacoes,neutro,resposta,estacao_mes,False,999999,0.0000010,0.0000060,0.0000180
+mesmas_estacoes,fraco,resposta,mes_inteiro,True,64,0.0312500,0.7187500,1.0000000
+mesmas_estacoes,fraco,resposta,estacao_mes,False,999999,0.0000010,0.0805230,0.0805230
+mesmas_estacoes,forte,resposta,mes_inteiro,True,64,0.0312500,0.5312500,1.0000000
+mesmas_estacoes,forte,resposta,estacao_mes,False,999999,0.0000010,0.0020020,0.0040040
+mesmas_estacoes,la nina,contraste,mes_inteiro,True,64,0.0312500,0.0937500,
+mesmas_estacoes,la nina,contraste,estacao_mes,False,999999,0.0000010,0.0000010,

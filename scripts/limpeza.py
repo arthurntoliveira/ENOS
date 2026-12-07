@@ -4,7 +4,7 @@ Documentação completa: docs/03_limpeza/LIMPEZA.md
 
 O que faz:
   1. Lê os arquivos de dados_brutos/ (dois formatos do INMET; vazio e -9999 = ausente).
-  2. Controle de qualidade de cada valor horário (regras R1 a R7). Valor reprovado vira ausente;
+  2. Controle de qualidade de cada valor horário (regras R1 a R8). Valor reprovado vira ausente;
      NADA é preenchido ou inventado. Cada valor removido é registrado com a regra que o removeu.
   3. Monta os dias em horário local (UTC-3), com regra de completude.
   4. Confere a coerência diária (Tmáx >= Tmín).
@@ -16,7 +16,8 @@ Uso (de qualquer pasta):
 Lê <ENOS>/dados_brutos e grava em <ENOS>/dados_processados/limpeza:
     base_diaria_limpa.csv                  uma linha por estação x dia (janela de cada evento)
     valores_removidos.csv                  cada valor horário ou diário removido e a regra
-    chuva_sequencias_zero_avaliadas.csv    toda sequência longa de chuva zero e a comparação com as vizinhas
+    chuva_sequencias_zero_avaliadas.csv    toda sequência longa de chuva zero e a comparação com as vizinhas (R7)
+    chuva_meses_avaliados.csv              meses com dias de chuva generalizada em que a estação ficou seca (R8)
     relatorio_limpeza.md                   contagens geradas automaticamente
 """
 from pathlib import Path
@@ -51,6 +52,8 @@ REPETE = {"tmax": 12, "tmin": 12, "pressao": 12}
 REPETE_UR_HORAS, REPETE_UR_LIMITE = 24, 95
 CHUVA_ZERO_HORAS = 15 * 24
 CHUVA_RAIO_KM, CHUVA_VIZ_COBERTURA, CHUVA_VIZ_MM = 75, 0.90, 50.0
+R8_DIA_MM, R8_SECO_MM, R8_MIN_DIAS = 10.0, 1.0, 3   # dia de chuva generalizada; estação seca; dias no mês
+MAX_RODADAS_CHUVA = 20
 MIN_HORAS_DIA = 20                     # tmax, tmin, pressão e umidade
 MIN_HORAS_DIA_CHUVA = 24
 
@@ -196,23 +199,55 @@ def controle_horario(h):
     m = (comprimento_sequencia(h.ur, cont) >= REPETE_UR_HORAS) & (h.ur < REPETE_UR_LIMITE).to_numpy()
     remover(m, "ur", "R6 valor repetido")
 
-    # R7 pluviômetro parado: sequência longa de zero enquanto TODAS as vizinhas registram chuva
+    # R7 pluviômetro parado e R8 pluviômetro que não registra a chuva das vizinhas.
+    # As duas comparam a estação com as vizinhas; uma vizinha cujos dados uma das duas regras remove
+    # não pode servir de comparação. Por isso as duas são recalculadas, sem esses trechos, até nada mudar.
+    est = h.drop_duplicates("codigo").set_index("codigo")[["latitude", "longitude"]]
+    vizinhas = {}
+    for c in est.index:
+        d = distancia_km(est.at[c, "latitude"], est.at[c, "longitude"], est.latitude, est.longitude)
+        vizinhas[c] = list(d[(d <= CHUVA_RAIO_KM) & (d.index != c)].index)
+    seq, grupo = sequencias_zero(h, cont)
+    m7 = np.zeros(len(h), dtype=bool)
+    m8 = np.zeros(len(h), dtype=bool)
+    for _ in range(MAX_RODADAS_CHUVA):
+        filtrada = h.precip.mask(m7 | m8)          # o que as vizinhas podem oferecer de comparação
+        chuva = h.assign(precip=filtrada).pivot_table(index="ts_utc", columns="codigo", values="precip", aggfunc="first")
+        avaliadas, novo7 = avaliar_r7(seq, grupo, chuva, vizinhas)
+        meses, novo8 = avaliar_r8(h, h.precip.mask(novo7), filtrada, vizinhas)
+        if (novo7 == m7).all() and (novo8 == m8).all():
+            break
+        m7, m8 = novo7, novo8
+    else:
+        raise RuntimeError("R7/R8 não estabilizaram")
+    remover(m7, "precip", "R7 pluviômetro parado")
+    remover(m8, "precip", "R8 chuva das vizinhas não registrada")
+
+    rem = pd.concat(removidos, ignore_index=True) if removidos else pd.DataFrame()
+    return (h, rem, pd.DataFrame(regras_aplicadas, columns=["regra", "variavel", "removidos"]),
+            avaliadas, meses)
+
+
+def sequencias_zero(h, cont):
+    """Sequências de chuva 0,0 contínua com pelo menos CHUVA_ZERO_HORAS horas (candidatas da R7)."""
     s = h.precip
     novo = (s != s.shift()).to_numpy() | ~cont | s.isna().to_numpy()
     grupo = np.cumsum(novo)
     seq = h.assign(g=grupo).groupby("g").agg(codigo=("codigo", "first"), estacao=("estacao", "first"),
                                              ini=("ts_utc", "first"), fim=("ts_utc", "last"),
                                              horas=("ts_utc", "size"), valor=("precip", "first"))
-    seq = seq[(seq.valor == 0) & (seq.horas >= CHUVA_ZERO_HORAS)]
-    est = h.drop_duplicates("codigo").set_index("codigo")[["latitude", "longitude"]]
-    chuva = h.pivot_table(index="ts_utc", columns="codigo", values="precip", aggfunc="first")
+    return seq[(seq.valor == 0) & (seq.horas >= CHUVA_ZERO_HORAS)], grupo
+
+
+def avaliar_r7(seq, grupo, chuva, vizinhas):
+    """R7: a sequência de zeros é removida quando TODAS as vizinhas com dados registram chuva no período."""
     avaliadas = []
-    m7 = np.zeros(len(h), dtype=bool)
+    m7 = np.zeros(len(grupo), dtype=bool)
     for g, x in seq.iterrows():
-        d = distancia_km(est.at[x.codigo, "latitude"], est.at[x.codigo, "longitude"], est.latitude, est.longitude)
-        viz = [c for c in d[(d <= CHUVA_RAIO_KM) & (d.index != x.codigo)].index if c in chuva.columns]
         totais = {}
-        for c in viz:
+        for c in vizinhas[x.codigo]:
+            if c not in chuva.columns:
+                continue
             trecho = chuva.loc[x.ini:x.fim, c]
             if trecho.notna().mean() >= CHUVA_VIZ_COBERTURA:
                 totais[c] = round(float(trecho.sum()), 1)
@@ -224,10 +259,52 @@ def controle_horario(h):
                               decisao="removida (pluviômetro parado)" if quebrado else "mantida"))
         if quebrado:
             m7 |= grupo == g
-    remover(m7, "precip", "R7 pluviômetro parado")
+    return pd.DataFrame(avaliadas), m7
 
-    rem = pd.concat(removidos, ignore_index=True) if removidos else pd.DataFrame()
-    return h, rem, pd.DataFrame(regras_aplicadas, columns=["regra", "variavel", "removidos"]), pd.DataFrame(avaliadas)
+
+def avaliar_r8(h, precip_estacao, precip_vizinhas, vizinhas):
+    """R8: no mês, dias de chuva generalizada (todas as vizinhas com dia completo e >= R8_DIA_MM) em que a
+    estação ficou seca (< R8_SECO_MM). Com pelo menos R8_MIN_DIAS desses dias, a estação seca em TODOS eles
+    e a menor chuva entre as vizinhas, dia a dia, somando >= CHUVA_VIZ_MM nesses dias, a chuva da estação
+    no mês inteiro é removida.
+    A estação avaliada usa os próprios dados (sem a R8); as vizinhas, os dados já filtrados por R7 e R8."""
+    dia_local = (h.ts_utc - FUSO - pd.Timedelta(hours=1)).dt.floor("D")       # chuva: hora que termina no registro
+
+    def diaria(p):
+        soma = pd.DataFrame({"codigo": h.codigo, "dia": dia_local, "p": p}).groupby(["codigo", "dia"]).p.agg(["sum", "count"])
+        return soma["sum"].where(soma["count"] == 24).unstack("codigo")       # só dias completos
+
+    dia, dia_viz = diaria(precip_estacao), diaria(precip_vizinhas)
+    linhas, marcar = [], []
+    for c in dia.columns:
+        viz = [v for v in vizinhas[c] if v in dia_viz.columns]
+        if not viz:
+            continue
+        nb = dia_viz[viz].reindex(dia.index)
+        menor = nb.min(axis=1).where(nb.notna().any(axis=1))
+        ok = dia[c].notna() & (menor >= R8_DIA_MM)
+        if not ok.any():
+            continue
+        t = pd.DataFrame({"est": dia.loc[ok, c], "viz": menor[ok]})
+        for mes, y in t.groupby(t.index.to_period("M")):
+            secos = int((y.est < R8_SECO_MM).sum())
+            if len(y) < R8_MIN_DIAS or secos == 0:
+                continue
+            remove = secos == len(y) and y.viz.sum() >= CHUVA_VIZ_MM
+            linhas.append(dict(codigo=c, mes=str(mes), dias_chuva_generalizada=len(y), dias_secos_na_estacao=secos,
+                               chuva_estacao_nesses_dias_mm=round(float(y.est.sum()), 1),
+                               menor_chuva_vizinhas_nesses_dias_mm=round(float(y.viz.sum()), 1),
+                               decisao="removida (chuva das vizinhas não registrada)" if remove else "mantida"))
+            if remove:
+                marcar.append((c, mes))
+    m8 = np.zeros(len(h), dtype=bool)
+    if marcar:
+        alvo = pd.MultiIndex.from_tuples([(c, m.start_time) for c, m in marcar])
+        chave = pd.MultiIndex.from_arrays([h.codigo, dia_local.dt.to_period("M").dt.start_time])
+        m8 = chave.isin(alvo)
+    meses = pd.DataFrame(linhas, columns=["codigo", "mes", "dias_chuva_generalizada", "dias_secos_na_estacao",
+                                          "chuva_estacao_nesses_dias_mm", "menor_chuva_vizinhas_nesses_dias_mm", "decisao"])
+    return meses, np.asarray(m8)
 
 
 # ------------------------------------------------------------------ agregação diária
@@ -281,7 +358,7 @@ def tabela_md(df):
     return "\n".join([cab, sep, *corpo])
 
 
-def relatorio(n_arquivos, validos_antes, regras, rem_h, rem_d, avaliadas, base):
+def relatorio(n_arquivos, validos_antes, regras, rem_h, rem_d, avaliadas, meses, base):
     validos = pd.Series(validos_antes)
     por_regra = regras.pivot_table(index="regra", columns="variavel", values="removidos", aggfunc="sum").fillna(0).astype(int)
     por_regra = por_regra.reindex(columns=[v for v in VARIAVEIS + ["temp"] if v in por_regra.columns])
@@ -323,6 +400,17 @@ def relatorio(n_arquivos, validos_antes, regras, rem_h, rem_d, avaliadas, base):
         "",
         "Lista completa: `chuva_sequencias_zero_avaliadas.csv`.",
         "",
+        "## Meses sem a chuva das vizinhas (R8)",
+        "",
+        f"- Avaliados (≥ {R8_MIN_DIAS} dias com ≥ {R8_DIA_MM:.0f} mm em todas as vizinhas a até {CHUVA_RAIO_KM} km "
+        f"e a estação com < {R8_SECO_MM:.0f} mm em pelo menos um deles): **{len(meses)}**",
+        f"- Removidos (estação com < {R8_SECO_MM:.0f} mm em todos esses dias, com a menor chuva das vizinhas, dia a dia, somando ≥ {CHUVA_VIZ_MM:.0f} mm): "
+        f"**{int((meses.decisao != 'mantida').sum())}**",
+        "",
+        tabela_md(meses[meses.decisao != "mantida"]) if (meses.decisao != "mantida").any() else "",
+        "",
+        "Lista completa: `chuva_meses_avaliados.csv`.",
+        "",
         "## Coerência diária",
         "",
         f"Dias com Tmáx < Tmín (os dois valores removidos): **{len(rem_d)}**",
@@ -340,7 +428,7 @@ def relatorio(n_arquivos, validos_antes, regras, rem_h, rem_d, avaliadas, base):
 def main():
     h, n_arquivos = ler_todos()
     validos_antes = {v: int(h[v].notna().sum()) for v in VARIAVEIS}
-    h, rem_h, regras, avaliadas = controle_horario(h)
+    h, rem_h, regras, avaliadas, meses = controle_horario(h)
     d, rem_d = agregar_dias(h)
     base = recortar_janelas(d, h)
 
@@ -358,8 +446,9 @@ def main():
     pd.concat([rem_h_out, rem_d_long.rename(columns={"data": "data_local"})], ignore_index=True).to_csv(
         SAIDA / "valores_removidos.csv", index=False)
     avaliadas.to_csv(SAIDA / "chuva_sequencias_zero_avaliadas.csv", index=False)
+    meses.to_csv(SAIDA / "chuva_meses_avaliados.csv", index=False)
     (SAIDA / "relatorio_limpeza.md").write_text(
-        relatorio(n_arquivos, validos_antes, regras, rem_h, rem_d, avaliadas, base), encoding="utf-8")
+        relatorio(n_arquivos, validos_antes, regras, rem_h, rem_d, avaliadas, meses, base), encoding="utf-8")
     print(f"{n_arquivos} arquivos | {len(rem_h)} valores horários removidos | {len(base)} linhas na base diária -> {SAIDA}")
 
 

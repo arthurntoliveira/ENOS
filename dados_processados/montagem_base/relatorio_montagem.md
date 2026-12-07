@@ -4,13 +4,13 @@
 
 - Regra do mês válido: no máximo 5 dias sem medição no total e 3 seguidos, em cada variável.
 - Normal: média dos eventos 2013/14, 2015/16, 2018/19, exigindo o mês válido nos 3.
-- Linhas na base final: **1689** · estações distintas: **70**
+- Linhas na base final: **1679** · estações distintas: **70**
 
 ## Meses válidos por variável (todas as estações e eventos)
 
 | variável | meses válidos (todos os eventos) | meses inválidos |
 |---|---|---|
-| chuva_mm_dia | 3540 | 1410 |
+| chuva_mm_dia | 3534 | 1416 |
 | tmax_c | 3931 | 1019 |
 | tmin_c | 3936 | 1014 |
 | ur_pct | 3755 | 1195 |
@@ -20,20 +20,20 @@
 
 | evento | jun | jul | ago | set | out | nov | dez | jan | fev | mar | abr | mai | total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2010/11 | 58 | 55 | 52 | 59 | 64 | 64 | 67 | 67 | 66 | 64 | 62 | 68 | 746 |
-| 2013/14 | 61 | 62 | 65 | 69 | 75 | 73 | 69 | 69 | 68 | 69 | 64 | 57 | 801 |
-| 2015/16 | 53 | 48 | 55 | 52 | 56 | 61 | 61 | 63 | 59 | 62 | 61 | 53 | 684 |
-| 2018/19 | 60 | 65 | 63 | 65 | 66 | 68 | 72 | 68 | 69 | 68 | 64 | 65 | 793 |
+| 2010/11 | 58 | 54 | 52 | 59 | 63 | 63 | 67 | 67 | 66 | 64 | 62 | 68 | 743 |
+| 2013/14 | 61 | 62 | 65 | 69 | 74 | 73 | 69 | 69 | 68 | 69 | 64 | 57 | 800 |
+| 2015/16 | 53 | 48 | 55 | 52 | 56 | 60 | 61 | 63 | 59 | 62 | 61 | 53 | 683 |
+| 2018/19 | 60 | 65 | 63 | 65 | 66 | 68 | 71 | 68 | 69 | 68 | 64 | 65 | 792 |
 | 2026/27 | 26 | 28 | 48 | 65 | 64 | 82 | 0 | 0 | 0 | 0 | 0 | 0 | 313 |
 
 ## Base final (mês válido e com normal)
 
 | evento | jun | jul | ago | set | out | nov | dez | jan | fev | mar | abr | mai | total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2010/11 | 18 | 18 | 24 | 29 | 31 | 33 | 33 | 37 | 35 | 36 | 24 | 24 | 342 |
-| 2013/14 | 23 | 27 | 33 | 35 | 39 | 41 | 42 | 42 | 41 | 43 | 31 | 28 | 425 |
-| 2015/16 | 23 | 27 | 33 | 35 | 39 | 41 | 42 | 42 | 41 | 43 | 31 | 28 | 425 |
-| 2018/19 | 23 | 27 | 33 | 35 | 39 | 41 | 42 | 42 | 41 | 43 | 31 | 28 | 425 |
+| 2010/11 | 18 | 18 | 24 | 29 | 29 | 31 | 33 | 37 | 35 | 36 | 24 | 24 | 338 |
+| 2013/14 | 23 | 27 | 33 | 35 | 38 | 40 | 42 | 42 | 41 | 43 | 31 | 28 | 423 |
+| 2015/16 | 23 | 27 | 33 | 35 | 38 | 40 | 42 | 42 | 41 | 43 | 31 | 28 | 423 |
+| 2018/19 | 23 | 27 | 33 | 35 | 38 | 40 | 42 | 42 | 41 | 43 | 31 | 28 | 423 |
 | 2026/27 | 7 | 5 | 10 | 11 | 16 | 23 | 0 | 0 | 0 | 0 | 0 | 0 | 72 |
 
 | evento | estacoes |
@@ -49,18 +49,18 @@
 | situação | estação-mês |
 |---|---|
 | entraram na base | 72 |
-| mês inválido em 2026/27 (regra 3/5) | 122 |
+| mês inválido em 2026/27 (regra 3/5) | 120 |
 | mês válido, mas a estação não tem normal para o mês | 241 |
-| inválido e sem normal | 447 |
+| inválido e sem normal | 449 |
 
 ## Meses de 2010/11 (La Niña): por que entraram ou não
 
 | situação | estação-mês |
 |---|---|
-| entraram na base | 342 |
-| mês inválido em 2010/11 (regra 3/5) | 61 |
-| mês válido, mas a estação não tem normal para o mês | 404 |
-| inválido e sem normal | 129 |
+| entraram na base | 338 |
+| mês inválido em 2010/11 (regra 3/5) | 63 |
+| mês válido, mas a estação não tem normal para o mês | 405 |
+| inválido e sem normal | 130 |
 
 ## Conferência: média das anomalias por evento (meses em que 2026/27 tem dados)
 
@@ -68,10 +68,10 @@ Só para conferir a montagem; não é resultado da análise. Nos 3 eventos de re
 
 | evento | anom_chuva_mm_dia | anom_tmax_c | anom_tmin_c | anom_ur_pct | anom_pressao_hpa |
 |---|---|---|---|---|---|
-| 2010/11 | -1.78 | -0.36 | -1.0 | -3.16 | 0.11 |
-| 2013/14 | -0.42 | -0.25 | -0.79 | -1.75 | 0.34 |
-| 2015/16 | 0.89 | 0.4 | 0.82 | 1.33 | -0.54 |
-| 2018/19 | -0.48 | -0.15 | -0.04 | 0.42 | 0.21 |
+| 2010/11 | -1.75 | -0.34 | -0.97 | -3.04 | 0.13 |
+| 2013/14 | -0.4 | -0.25 | -0.78 | -1.74 | 0.33 |
+| 2015/16 | 0.92 | 0.4 | 0.82 | 1.32 | -0.54 |
+| 2018/19 | -0.53 | -0.15 | -0.04 | 0.42 | 0.21 |
 | 2026/27 | 0.28 | -0.38 | 0.05 | 3.09 | 0.11 |
 
 ## Conferência da pressão entre vizinhas

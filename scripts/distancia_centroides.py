@@ -22,6 +22,8 @@ O que faz, para cada uma das duas versões da etapa 5 (completa e mesmas estaç�
   5. Bootstrap por estação: intervalo de 95 % de cada distância, da diferença entre duas
      distâncias e frequência com que cada temporada fica mais perto.
   6. Diferença entre os centroides em cada variável (quanto cada uma pesa na distância).
+  7. Sensibilidade: distâncias sem cada mês, sem a umidade e sem a estação de umidade suspeita, e
+     bootstrap por mês (exato enquanto couber na memória), para ver se a ordem depende de poucos dados.
 
 Uso:
     python scripts/distancia_centroides.py
@@ -33,6 +35,7 @@ Grava em <ENOS>/dados_processados/distancia_centroides:
     testes_permutacao.csv                p-valores de cada esquema de permutação
     diferencas_entre_referencias.csv     "2026/27 está mais perto de A do que de B?"
     diferencas_por_variavel.csv          diferença entre os centroides em cada anomalia
+    sensibilidade.csv                    distâncias em cada cenário de sensibilidade e bootstrap por mês
     relatorio_distancias.md              resumo legível de tudo isso
 
 O resultado é sempre o mesmo: os sorteios usam semente fixa (SEMENTE).
@@ -57,8 +60,10 @@ RESPOSTAS = ["neutro", "fraco", "forte"]  # as respostas possíveis da pergunta 
 CONTRASTE = "la nina"  # fase oposta: serve de contraste, não é resposta (etapa 1, seção 6.6)
 REFERENCIAS = RESPOSTAS + [CONTRASTE]
 
-N_PERMUTACOES = 9999  # sorteios dos testes de Monte Carlo
+N_PERMUTACOES = 999_999  # sorteios dos testes de Monte Carlo (p estável na 3ª casa; menor p = 1e-6)
+BLOCO = 50_000  # sorteios por bloco (limita a memória)
 N_BOOTSTRAP = 9999  # reamostras do bootstrap
+LIMITE_EXATO_MESES = 1_000_000  # bootstrap por mês: exato se M^M <= isto (até 7 meses); acima, sorteio
 SEMENTE = 42  # semente fixa (a mesma usada pelo ReduzLab na amostragem)
 NIVEL = 0.95  # nível dos intervalos do bootstrap
 
@@ -144,8 +149,11 @@ def teste_mes_inteiro(delta, meses):
 
 def teste_estacao_mes(delta, rng):
     """Troca por estação-mês: cada par troca de rótulo (ou não) por conta própria. Monte Carlo."""
-    sinais = rng.choice([1.0, -1.0], size=(N_PERMUTACOES, len(delta)))
-    d = np.linalg.norm(sinais @ delta / len(delta), axis=1)
+    partes = []
+    for inicio in range(0, N_PERMUTACOES, BLOCO):
+        sinais = rng.choice([1.0, -1.0], size=(min(BLOCO, N_PERMUTACOES - inicio), len(delta)))
+        partes.append(np.linalg.norm(sinais @ delta / len(delta), axis=1))
+    d = np.concatenate(partes)
     d_obs = float(np.linalg.norm(delta.mean(axis=0)))
     # p-valor de Monte Carlo com a observação incluída (Phipson e Smyth, 2010).
     p = (1 + int(np.sum(d >= d_obs * (1 - 1e-12)))) / (N_PERMUTACOES + 1)
@@ -163,15 +171,19 @@ def teste_dentro_do_mes(df, x, referencia, rng):
     meses = par["mes"].to_numpy()
     d_obs = distancia(x_par[rotulo], x_par[~rotulo])
 
-    sorteados = np.empty((N_PERMUTACOES, len(par)), dtype=bool)
-    for mes in np.unique(meses):
-        colunas = np.flatnonzero(meses == mes)
-        ordem = rng.random((N_PERMUTACOES, len(colunas))).argsort(axis=1)
-        sorteados[:, colunas] = rotulo[colunas][ordem]
     n_estudo = rotulo.sum()
-    centro_estudo = sorteados @ x_par / n_estudo
-    centro_ref = (~sorteados) @ x_par / (len(par) - n_estudo)
-    d = np.linalg.norm(centro_estudo - centro_ref, axis=1)
+    partes = []
+    for inicio in range(0, N_PERMUTACOES, BLOCO):
+        n = min(BLOCO, N_PERMUTACOES - inicio)
+        sorteados = np.empty((n, len(par)), dtype=bool)
+        for mes in np.unique(meses):
+            colunas = np.flatnonzero(meses == mes)
+            ordem = rng.random((n, len(colunas))).argsort(axis=1)
+            sorteados[:, colunas] = rotulo[colunas][ordem]
+        centro_estudo = sorteados @ x_par / n_estudo
+        centro_ref = (~sorteados) @ x_par / (len(par) - n_estudo)
+        partes.append(np.linalg.norm(centro_estudo - centro_ref, axis=1))
+    d = np.concatenate(partes)
     p = (1 + int(np.sum(d >= d_obs * (1 - 1e-12)))) / (N_PERMUTACOES + 1)
     return p, N_PERMUTACOES, 1 / (N_PERMUTACOES + 1), d
 
@@ -206,6 +218,87 @@ def bootstrap_estacoes(df, x, rng):
 def intervalo(valores):
     cauda = (1 - NIVEL) / 2 * 100
     return np.percentile(valores, [cauda, 100 - cauda])
+
+
+# --------------------------------------------------------------------------------------------
+# Sensibilidade: a ordem das distâncias depende de um mês, de uma variável ou de uma estação?
+# --------------------------------------------------------------------------------------------
+UMIDADE = "anom_ur_pct"
+ESTACAO_SUSPEITA = "A805"  # Santo Augusto: umidade não homogênea (etapa 4, casos suspeitos)
+
+
+def distancias_de(x, rotulos):
+    """Distância do centroide de 2026/27 ao de cada referência."""
+    centro = x[rotulos == EM_ESTUDO].mean(axis=0)
+    return {ref: float(np.linalg.norm(centro - x[rotulos == ref].mean(axis=0))) for ref in REFERENCIAS}
+
+
+def bootstrap_meses(df, x, rng):
+    """Reamostra os meses com reposição; cada mês sorteado leva todas as suas linhas, de todas as
+    temporadas. Com M meses há M^M sequências igualmente prováveis: se couberem na memória
+    (M^M <= LIMITE_EXATO_MESES, até 7 meses), todas são avaliadas (exato); acima disso, sorteiam-se
+    N_BOOTSTRAP sequências com semente fixa.
+
+    Mede a incerteza que vem de ter só M campos mensais, a unidade que o teste por mês inteiro
+    também usa. Devolve a tabela (sequências x referências), as sequências descartadas e se foi exato.
+    """
+    classes = [EM_ESTUDO] + REFERENCIAS
+    meses = np.unique(df["mes"])
+    i_mes = np.searchsorted(meses, df["mes"].to_numpy())
+    i_classe = np.array([classes.index(c) for c in df[ROTULO]])
+    soma = np.zeros((len(meses), len(classes), x.shape[1]))
+    contagem = np.zeros((len(meses), len(classes)))
+    np.add.at(soma, (i_mes, i_classe), x)
+    np.add.at(contagem, (i_mes, i_classe), 1)
+
+    exato = len(meses) ** len(meses) <= LIMITE_EXATO_MESES
+    if exato:
+        sequencias = np.array(list(itertools.product(range(len(meses)), repeat=len(meses))))
+    else:
+        sequencias = rng.integers(0, len(meses), size=(N_BOOTSTRAP, len(meses)))
+    pesos = np.zeros((len(sequencias), len(meses)))
+    np.add.at(pesos, (np.arange(len(sequencias))[:, None], sequencias), 1)
+    n_linhas = pesos @ contagem
+    validas = (n_linhas > 0).all(axis=1)
+    centros = np.einsum("nm,mcv->ncv", pesos[validas], soma) / n_linhas[validas][:, :, None]
+    return np.linalg.norm(centros[:, 1:, :] - centros[:, :1, :], axis=2), int((~validas).sum()), exato
+
+
+def sensibilidade(curto, df):
+    """Recalcula as distâncias retirando um mês por vez, a umidade ou a estação suspeita, e faz o
+    bootstrap por mês. A padronização é sempre a da versão inteira (como no bootstrap por estação),
+    para medir só o efeito das linhas ou da variável retiradas."""
+    x, _, _ = padronizar(df)
+    rotulos = df[ROTULO].to_numpy()
+    cenarios = [("todas as linhas", np.ones(len(df), bool), slice(None))]
+    for mes in sorted(df["mes"].unique()):
+        cenarios.append((f"sem o mês {mes}", (df["mes"] != mes).to_numpy(), slice(None)))
+    sem_ur = [k for k, v in enumerate(VARIAVEIS) if v != UMIDADE]
+    cenarios.append(("sem a umidade", np.ones(len(df), bool), sem_ur))
+    if (df["codigo"] == ESTACAO_SUSPEITA).any():
+        cenarios.append((f"sem a estação {ESTACAO_SUSPEITA}", (df["codigo"] != ESTACAO_SUSPEITA).to_numpy(), slice(None)))
+
+    linhas = []
+    for nome, linhas_usadas, colunas in cenarios:
+        d = distancias_de(x[linhas_usadas][:, colunas], rotulos[linhas_usadas])
+        perto = min(RESPOSTAS, key=d.get)
+        for ref in REFERENCIAS:
+            linhas.append({"versao": curto, "cenario": nome, "referencia": ref, "distancia": d[ref],
+                           "mais_proxima": perto, "ic95_inferior": np.nan, "ic95_superior": np.nan,
+                           "freq_mais_proxima_pct": np.nan})
+
+    boot, descartadas, exato = bootstrap_meses(df, x, np.random.default_rng([SEMENTE, 100]))
+    nome_boot = "bootstrap por mês (exato)" if exato else "bootstrap por mês (sorteio)"
+    mais_perto = np.argmin(boot[:, : len(RESPOSTAS)], axis=1)
+    d = distancias_de(x, rotulos)
+    for j, ref in enumerate(REFERENCIAS):
+        inf, sup = intervalo(boot[:, j])
+        linhas.append({"versao": curto, "cenario": nome_boot, "referencia": ref,
+                       "distancia": d[ref], "mais_proxima": min(RESPOSTAS, key=d.get),
+                       "ic95_inferior": inf, "ic95_superior": sup,
+                       "freq_mais_proxima_pct": (100 * np.mean(mais_perto == j)) if ref in RESPOSTAS else np.nan})
+    return pd.DataFrame(linhas), {"sequencias": len(boot) + descartadas, "descartadas": descartadas,
+                                  "metodo": "exato" if exato else f"sorteio, semente {SEMENTE}"}
 
 
 # --------------------------------------------------------------------------------------------
@@ -329,7 +422,17 @@ def f(valor, casas=3):
     return "—" if pd.isna(valor) else f"{valor:.{casas}f}".replace(".", ",").replace("-", "−")
 
 
-def relatorio(dist, testes, pares, variaveis, infos):
+def p_minimo(p):
+    """Menor p possível sem zeros sobrando: 0,03125 ou 0,000001."""
+    return ("%.6f" % p).rstrip("0").replace(".", ",")
+
+
+def fp(p):
+    """p-valor com 4 casas; abaixo de 0,0001, como "< 0,0001" (o menor p de Monte Carlo é 1e-6, nunca zero)."""
+    return "—" if pd.isna(p) else ("< 0,0001" if p < 0.0001 else f(p, 4))
+
+
+def relatorio(dist, testes, pares, variaveis, sens, infos):
     linhas = [
         "# Relatório da etapa 6: distância entre centroides",
         "",
@@ -368,7 +471,7 @@ def relatorio(dist, testes, pares, variaveis, infos):
         for _, r in testes[testes["versao"] == curto].iterrows():
             linhas.append(
                 f"| {NOMES[r['referencia']]} | {ESQUEMAS[r['esquema']]} | {r['n_permutacoes']} | "
-                f"{f(r['p_minimo_possivel'], 4)} | {f(r['p'], 4)} | {f(r['p_holm'], 4)} |"
+                f"{p_minimo(r['p_minimo_possivel'])} | {fp(r['p'])} | {fp(r['p_holm'])} |"
             )
         linhas += ["", "### 2026/27 está mais perto de A do que de B?", "",
                    "Diferença negativa: 2026/27 mais perto de A.", "",
@@ -390,27 +493,47 @@ def relatorio(dist, testes, pares, variaveis, infos):
             linhas.append(f"| {NOMES[ref]} | " + " | ".join(celulas) + " |")
         linhas += ["", "Desvios padrão usados na padronização (populacionais): " + "; ".join(
             f"{c} {f(d, 2)}" for c, d in zip(VARIAVEIS, info["desvio"])) + "."]
+        s = sens[sens["versao"] == curto]
+        linhas += ["", "### Sensibilidade", "",
+                   "Distância de 2026/27 a cada temporada retirando linhas ou a umidade (padronização da versão "
+                   "inteira) e resposta possível mais próxima.", "",
+                   "| Cenário | " + " | ".join(NOMES[r] for r in REFERENCIAS) + " | Mais próxima |",
+                   "|---" * (len(REFERENCIAS) + 2) + "|"]
+        e_boot = s["cenario"].str.startswith("bootstrap por mês")
+        for cenario, c in s[~e_boot].groupby("cenario", sort=False):
+            c = c.set_index("referencia")
+            linhas.append(f"| {cenario} | " + " | ".join(f(c.loc[r, "distancia"]) for r in REFERENCIAS)
+                          + f" | {NOMES[c['mais_proxima'].iloc[0]]} |")
+        b = s[e_boot].set_index("referencia")
+        linhas += ["", f"Bootstrap por mês ({info['boot_mes']['metodo']}, {info['boot_mes']['sequencias']} sequências de meses, "
+                   f"{info['boot_mes']['descartadas']} descartadas): "
+                   + "; ".join(f"{NOMES[r]} {f(b.loc[r, 'ic95_inferior'])} a {f(b.loc[r, 'ic95_superior'])}"
+                               for r in REFERENCIAS)
+                   + ". Mais próxima entre as respostas: "
+                   + "; ".join(f"{NOMES[r]} {f(b.loc[r, 'freq_mais_proxima_pct'], 1)} %" for r in RESPOSTAS) + "."]
     return "\n".join(linhas) + "\n"
 
 
 # --------------------------------------------------------------------------------------------
 def main():
     SAIDA.mkdir(parents=True, exist_ok=True)
-    resultados = {nome: [] for nome in ["dist", "testes", "pares", "variaveis"]}
+    resultados = {nome: [] for nome in ["dist", "testes", "pares", "variaveis", "sens"]}
     infos = {}
     for n, (curto, df) in enumerate(carregar().items()):
         dist, testes, pares, variaveis, info = analisar(curto, df, n)
-        for nome, tabela in zip(resultados, [dist, testes, pares, variaveis]):
+        sens, info["boot_mes"] = sensibilidade(curto, df)
+        for nome, tabela in zip(resultados, [dist, testes, pares, variaveis, sens]):
             resultados[nome].append(tabela)
         infos[curto] = info
-    dist, testes, pares, variaveis = (pd.concat(t, ignore_index=True) for t in resultados.values())
+    dist, testes, pares, variaveis, sens = (pd.concat(t, ignore_index=True) for t in resultados.values())
 
     formato = "%.5f"
     dist.to_csv(SAIDA / "distancias.csv", index=False, float_format=formato)
-    testes.to_csv(SAIDA / "testes_permutacao.csv", index=False, float_format=formato)
+    testes.to_csv(SAIDA / "testes_permutacao.csv", index=False, float_format="%.7f")  # p chega a 1e-6
     pares.to_csv(SAIDA / "diferencas_entre_referencias.csv", index=False, float_format=formato)
     variaveis.to_csv(SAIDA / "diferencas_por_variavel.csv", index=False, float_format=formato)
-    (SAIDA / "relatorio_distancias.md").write_text(relatorio(dist, testes, pares, variaveis, infos),
+    sens.to_csv(SAIDA / "sensibilidade.csv", index=False, float_format=formato)
+    (SAIDA / "relatorio_distancias.md").write_text(relatorio(dist, testes, pares, variaveis, sens, infos),
                                                     encoding="utf-8")
 
     for curto in VERSOES:

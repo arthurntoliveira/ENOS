@@ -98,6 +98,8 @@ A etapa de limpeza precisa tratar esses dois formatos. Os arquivos de 2010 e 201
 | Temperatura mínima | TEMPERATURA MÍNIMA NA HORA ANT. (AUT) | °C |
 | Umidade relativa | UMIDADE RELATIVA DO AR, HORARIA | % |
 
+A pressão é a do nível da estação, e não a reduzida ao nível do mar. Como o estudo usa anomalias (cada estação comparada com a sua própria média; etapa 4), a diferença de altitude entre as estações não entra na comparação. A justificativa da escolha destas cinco variáveis, e da exclusão das demais colunas do INMET (radiação, vento e ponto de orvalho), ainda será registrada pela equipe.
+
 ## 4. Conferência dos arquivos
 
 Antes de qualquer limpeza, cada arquivo foi conferido por um script em Python (pandas), **somente com leitura**, sem alterar nada. Esse script de conferência ficou fora do repositório; as verificações estão descritas abaixo e podem ser refeitas a partir dos arquivos brutos.

@@ -33,3 +33,5 @@ LIVEZEY, R. E.; CHEN, W. Y. Statistical Field Significance and its Determination
 |---|---|
 | "The effects of number and interdependence in evaluating the collective significance of finite sets of statistics are frequently non-trivial, especially for spatial networks of time-averaged meteorological data" | Etapa 6, seção 5.2: estações vizinhas não são observações independentes; tratá-las como independentes deixa o teste otimista |
 | A dependência pode ser levada em conta por "Monte Carlo simulation" | Etapa 6, seção 5.2 |
+
+**Observação.** O artigo trata da **significância de campo**: avaliar em conjunto muitos testes locais (um por ponto ou estação de uma rede) quando esses testes não são independentes entre si. A etapa 6 não faz isso; ela compara centroides com um único teste multivariado. O estudo usa a ideia do artigo **por analogia**: assim como os testes de estações vizinhas não são independentes, as observações de estações vizinhas também não são, e a simulação de Monte Carlo deve preservar essa dependência.

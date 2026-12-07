@@ -1,8 +1,8 @@
 versao,referencia,papel,linhas_2026,linhas_referencia,distancia,ic95_inferior,ic95_superior,freq_mais_proxima_pct
-completa,neutro,resposta,72,198,1.42233,1.18388,1.80452,0.00000
-completa,fraco,resposta,72,198,0.75248,0.54213,1.18445,92.94929
-completa,forte,resposta,72,198,1.20881,0.88899,1.60626,7.05071
-completa,la nina,contraste,72,153,1.91060,1.62856,2.30373,
+completa,neutro,resposta,72,196,1.42414,1.18537,1.80563,0.00000
+completa,fraco,resposta,72,196,0.76416,0.54761,1.19952,92.45925
+completa,forte,resposta,72,196,1.21202,0.89125,1.60984,7.54075
+completa,la nina,contraste,72,149,1.88364,1.60317,2.26851,
 mesmas_estacoes,neutro,resposta,56,56,1.32609,1.11297,1.73875,0.00000
 mesmas_estacoes,fraco,resposta,56,56,0.63984,0.45859,1.13597,92.37924
 mesmas_estacoes,forte,resposta,56,56,1.12743,0.77210,1.54599,7.62076

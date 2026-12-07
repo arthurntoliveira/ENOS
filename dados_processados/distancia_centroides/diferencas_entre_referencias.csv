@@ -1,10 +1,10 @@
 versao,referencia_a,referencia_b,distancia_a_menos_b,ic95_inferior,ic95_superior,freq_a_mais_perto_pct
-completa,neutro,fraco,0.66984,0.43091,0.85477,0.00000
-completa,neutro,forte,0.21352,-0.30748,0.75004,21.45215
-completa,neutro,la nina,-0.48828,-0.70089,-0.27950,100.00000
-completa,fraco,forte,-0.45633,-0.94429,0.14215,92.94929
-completa,fraco,la nina,-1.15812,-1.36800,-0.88300,100.00000
-completa,forte,la nina,-0.70179,-1.26001,-0.12640,99.20992
+completa,neutro,fraco,0.65998,0.42452,0.84595,0.00000
+completa,neutro,forte,0.21213,-0.30883,0.74869,21.61216
+completa,neutro,la nina,-0.45949,-0.65602,-0.26577,100.00000
+completa,fraco,forte,-0.44785,-0.94546,0.16016,92.45925
+completa,fraco,la nina,-1.11947,-1.31187,-0.85245,100.00000
+completa,forte,la nina,-0.67162,-1.23491,-0.10044,98.98990
 mesmas_estacoes,neutro,fraco,0.68625,0.34862,0.87967,0.01000
 mesmas_estacoes,neutro,forte,0.19866,-0.22550,0.75168,22.49225
 mesmas_estacoes,neutro,la nina,-0.71867,-1.02522,-0.42251,100.00000

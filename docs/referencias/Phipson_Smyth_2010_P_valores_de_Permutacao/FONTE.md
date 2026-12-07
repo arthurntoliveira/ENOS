@@ -30,5 +30,6 @@ PHIPSON, B.; SMYTH, G. K. Permutation P-values Should Never Be Zero: Calculating
 
 | Trecho do resumo | Onde é usado |
 |---|---|
-| P-valores de permutação são muitas vezes "understated by about 1/m, where m is the number of permutations", e "The same is often true in the more general situation when Monte Carlo simulation is used to assign p-values" | Etapa 6, seção 5.4: nos testes de Monte Carlo, p = (1 + nº de permutações com distância ≥ observada) / (1 + nº de permutações), que nunca dá zero |
+| P-valores de permutação são muitas vezes "understated by about 1/m, where m is the number of permutations", e "The same is often true in the more general situation when Monte Carlo simulation is used to assign p-values" | Etapa 6, seção 5.4: por que o p-valor de Monte Carlo não pode ser a simples proporção de permutações com distância ≥ observada (que pode dar zero) |
+| "Some simple recommendations are made for the implementation of permutation tests in practice" | Etapa 6, seção 5.4. **O resumo não traz a fórmula** usada no estudo, p = (1 + nº de permutações com distância ≥ observada) / (1 + nº de permutações). Como o texto completo não foi lido, a fórmula não deve ser atribuída a este artigo com página sem antes ser conferida nele |
 | "permutation should be viewed as generating an exact discrete null distribution" | Etapa 6, seção 5.4: no teste por mês inteiro, todas as combinações são avaliadas (distribuição nula exata) |

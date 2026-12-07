@@ -1,24 +1,24 @@
 versao,referencia,variavel,media_2026,media_referencia,diferenca,diferenca_padronizada,parcela_distancia_pct
-completa,neutro,anom_chuva_mm_dia,0.27986,-0.41828,0.69814,0.24632,2.99921
-completa,neutro,anom_tmax_c,-0.38389,-0.24783,-0.13606,-0.10625,0.55803
-completa,neutro,anom_tmin_c,0.05069,-0.78535,0.83605,0.64841,20.78244
-completa,neutro,anom_ur_pct,3.08750,-1.75202,4.83952,1.21455,72.91826
-completa,neutro,anom_pressao_hpa,0.11389,0.33535,-0.22146,-0.23553,2.74206
-completa,fraco,anom_chuva_mm_dia,0.27986,-0.47515,0.75501,0.26639,12.53232
-completa,fraco,anom_tmax_c,-0.38389,-0.15419,-0.22970,-0.17937,5.68208
-completa,fraco,anom_tmin_c,0.05069,-0.03798,0.08867,0.06877,0.83529
-completa,fraco,anom_ur_pct,3.08750,0.41919,2.66831,0.66965,79.19712
-completa,fraco,anom_pressao_hpa,0.11389,0.20758,-0.09369,-0.09963,1.75320
-completa,forte,anom_chuva_mm_dia,0.27986,0.89343,-0.61357,-0.21648,3.20724
-completa,forte,anom_tmax_c,-0.38389,0.40303,-0.78692,-0.61450,25.84241
-completa,forte,anom_tmin_c,0.05069,0.82379,-0.77309,-0.59958,24.60255
-completa,forte,anom_ur_pct,3.08750,1.33333,1.75417,0.44024,13.26341
-completa,forte,anom_pressao_hpa,0.11389,-0.53990,0.65379,0.69530,33.08439
-completa,la nina,anom_chuva_mm_dia,0.27986,-1.77739,2.05725,0.72585,14.43272
-completa,la nina,anom_tmax_c,-0.38389,-0.35680,-0.02709,-0.02116,0.01226
-completa,la nina,anom_tmin_c,0.05069,-1.00124,1.05194,0.81584,18.23354
-completa,la nina,anom_ur_pct,3.08750,-3.15882,6.24632,1.56761,67.31915
-completa,la nina,anom_pressao_hpa,0.11389,0.10523,0.00866,0.00921,0.00232
+completa,neutro,anom_chuva_mm_dia,0.27986,-0.39505,0.67491,0.24074,2.85753
+completa,neutro,anom_tmax_c,-0.38389,-0.25082,-0.13307,-0.10379,0.53112
+completa,neutro,anom_tmin_c,0.05069,-0.78337,0.83406,0.64815,20.71294
+completa,neutro,anom_ur_pct,3.08750,-1.73878,4.82628,1.21842,73.19528
+completa,neutro,anom_pressao_hpa,0.11389,0.33418,-0.22029,-0.23415,2.70314
+completa,fraco,anom_chuva_mm_dia,0.27986,-0.52531,0.80517,0.28720,14.12546
+completa,fraco,anom_tmax_c,-0.38389,-0.15010,-0.23379,-0.18234,5.69360
+completa,fraco,anom_tmin_c,0.05069,-0.03714,0.08784,0.06826,0.79788
+completa,fraco,anom_ur_pct,3.08750,0.42092,2.66658,0.67319,77.60735
+completa,fraco,anom_pressao_hpa,0.11389,0.20969,-0.09580,-0.10183,1.77570
+completa,forte,anom_chuva_mm_dia,0.27986,0.92036,-0.64050,-0.22846,3.55321
+completa,forte,anom_tmax_c,-0.38389,0.40194,-0.78583,-0.61290,25.57167
+completa,forte,anom_tmin_c,0.05069,0.82097,-0.77027,-0.59858,24.39094
+completa,forte,anom_ur_pct,3.08750,1.31888,1.76862,0.44650,13.57128
+completa,forte,anom_pressao_hpa,0.11389,-0.54031,0.65420,0.69533,32.91290
+completa,la nina,anom_chuva_mm_dia,0.27986,-1.75128,2.03114,0.72450,14.79407
+completa,la nina,anom_tmax_c,-0.38389,-0.33832,-0.04557,-0.03554,0.03560
+completa,la nina,anom_tmin_c,0.05069,-0.96993,1.02063,0.79313,17.72936
+completa,la nina,anom_ur_pct,3.08750,-3.03960,6.12710,1.54681,67.43446
+completa,la nina,anom_pressao_hpa,0.11389,0.12819,-0.01430,-0.01520,0.00651
 mesmas_estacoes,neutro,anom_chuva_mm_dia,-0.01179,0.32196,-0.33375,-0.11647,0.77146
 mesmas_estacoes,neutro,anom_tmax_c,-0.30036,-0.09304,-0.20732,-0.15481,1.36283
 mesmas_estacoes,neutro,anom_tmin_c,0.06536,-0.63393,0.69929,0.51839,15.28143
