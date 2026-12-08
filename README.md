@@ -8,7 +8,7 @@
 
 Este repositório reúne os dados originais, os scripts e a documentação de cada etapa, para que qualquer pessoa possa refazer todo o caminho, do arquivo bruto do INMET até a tabela usada na redução de dimensionalidade.
 
-## Situação (07/12/2026)
+## Situação (08/12/2026)
 
 | Etapa | Situação | Documentação |
 |---|---|---|
@@ -18,7 +18,7 @@ Este repositório reúne os dados originais, os scripts e a documentação de ca
 | 4. Montagem da base | Concluída | [`docs/04_montagem_base/MONTAGEM_BASE.md`](docs/04_montagem_base/MONTAGEM_BASE.md) |
 | 5. Limpeza para o ReduzLab | Concluída | [`docs/05_limpeza_reduzlab/LIMPEZA_REDUZLAB.md`](docs/05_limpeza_reduzlab/LIMPEZA_REDUZLAB.md) |
 | 6. Distância entre centroides (teste estatístico e gráficos) | Concluída | [`docs/06_distancia_centroides/DISTANCIA_CENTROIDES.md`](docs/06_distancia_centroides/DISTANCIA_CENTROIDES.md) |
-| 7. Análise (redução de dimensionalidade e interpretação) | **Em andamento** | métodos definidos (PCA e Isomap; etapa 5, seção 6.3); gráficos das duas versões gerados em 07/12/2026 com a entrada atual e conferidos (`graficos/`; seção 3 abaixo); falta descrever o que eles mostram |
+| 7. Análise (redução de dimensionalidade e interpretação) | **Em andamento** | métodos definidos (PCA e Isomap; etapa 5, seção 6.3); gráficos das duas versões gerados em 07/12/2026 com a entrada atual e conferidos (`graficos/`; seção 3 abaixo), e redesenhados com elipses e centroides em `graficos/projecoes/`; falta descrever o que eles mostram |
 
 Os dados de 2026 vão até **30/11/2026**, o último mês publicado pelo INMET na data do download (05/12/2026). Por isso, a comparação com os outros eventos usa, por enquanto, **só os meses de junho a novembro**.
 
@@ -63,9 +63,11 @@ ENOS/
 │   ├── montagem_base.py      etapa 4
 │   ├── limpeza_reduzlab.py   etapa 5
 │   ├── distancia_centroides.py  etapa 6 (números)
-│   └── graficos_distancia.py    etapa 6 (gráficos)
+│   ├── graficos_distancia.py    etapa 6 (gráficos)
+│   └── graficos_projecoes.py    gráficos do ReduzLab redesenhados (seção 3 abaixo)
 ├── graficos/                 gráficos do ReduzLab (PCA e Isomap, versões completa e mesmas estações)
-│   └── distancia_centroides/ gráficos da etapa 6 (PNG e PDF)
+│   ├── distancia_centroides/ gráficos da etapa 6 (PNG e PDF)
+│   └── projecoes/            gráficos do ReduzLab redesenhados, com elipses e centroides (PNG e PDF)
 ├── dados_processados/        tudo o que os scripts geram (pode ser apagado e refeito)
 │   ├── limpeza/              base diária limpa, valores removidos e relatório
 │   ├── montagem_base/        base mensal de anomalias (base_analise.csv) e relatório
@@ -144,6 +146,8 @@ Configuração (justificativa na etapa 5, seção 6):
 
 Os quatro gráficos foram gerados em 07/12/2026 com essa configuração, a partir dos arquivos atuais: os da **versão completa** (`graficos/PCA.html` e `graficos/ISOMAP.html`) com `entrada_reduzlab.csv` (809 pontos: 196 neutro, 196 fraco, 196 forte, 149 La Niña e 72 em estudo), e os da **versão mesmas estações** (`graficos/PCA Mesmas Estações.html` e `graficos/ISOMAP Mesmas Estações.html`) com `entrada_reduzlab_mesmas_estacoes.csv` (280 pontos, 56 por temporada). O ReduzLab dá ao arquivo um nome com um código aleatório; os arquivos foram renomeados para esses nomes, identificados pelo algoritmo e pelo número de pontos. Repetindo a conta com o scikit-learn 1.7.1, a versão do ambiente do ReduzLab (`StandardScaler` e depois `PCA` ou `Isomap` com 10 vizinhos), as coordenadas de todos os pontos dos quatro gráficos coincidiram, inclusive no sinal dos eixos (maior diferença da ordem de 10⁻¹⁴). Os gráficos gerados antes da correção da chuva na etapa 3 (05/12/2026, 819 pontos na versão completa) foram descartados. O ReduzLab não grava os parâmetros dos algoritmos no arquivo do gráfico; por isso eles estão na tabela acima. Qualquer alteração local no ReduzLab (por exemplo, nas cores ou na ordem das classes na legenda, em `app/core/visualizer.py`) deve mexer só na aparência, sem efeito nas coordenadas dos pontos, e ser registrada aqui. As coordenadas podem ser conferidas fora da plataforma com o scikit-learn (etapa 5, seção 6.4).
 
+**Gráficos redesenhados.** Para facilitar a leitura, `python scripts/graficos_projecoes.py` lê as coordenadas dos quatro gráficos do ReduzLab exatamente como a plataforma as exportou e só as redesenha, sem recalcular nenhuma coordenada. Cada gráfico mostra os pontos das referências (claros, nas cores da plataforma), os de 2026/27 (em preto, por cima), uma elipse com cerca de metade dos pontos de cada temporada de referência e o centroide de cada temporada. Os quatro gráficos são gravados em `graficos/projecoes/` (`projecao_pca`, `projecao_isomap`, `projecao_pca_mesmas` e `projecao_isomap_mesmas`, em PNG e PDF). Ao final, o script mostra na tela as contagens usadas na descrição dos gráficos: quantos pontos de cada temporada passam do maior valor do eixo 1 entre La Niña, neutro e fraco (por exemplo, na PCA da versão completa, 24 dos 196 pontos do El Niño forte e 1 dos 72 de 2026/27), a fração de pontos com eixo 2 positivo e o centroide de cada temporada. Requer só numpy e matplotlib, nas versões do `requirements.txt`. Conferência feita em 08/12/2026: rodado com Python 3.13 e as versões do `requirements.txt`, o script gerou os 8 arquivos idênticos byte a byte aos deste repositório.
+
 ## Quando o INMET publicar novos meses de 2026/27
 
 Hoje os dados vão até novembro de 2026. Para incluir dezembro em diante:
@@ -151,7 +155,7 @@ Hoje os dados vão até novembro de 2026. Para incluir dezembro em diante:
 1. Baixar o `.zip` de 2026 em <https://portal.inmet.gov.br/dadoshistoricos> e substituir os arquivos `INMET_S_*` de `dados_brutos/2026/` (guardando a versão anterior; o nome dos arquivos muda com a data final). Atualizar a data em `dados_brutos/FONTES.md`. A partir de janeiro de 2027, os arquivos vêm no `.zip` de 2027 e também ficam dentro de `dados_brutos/2026/`, a pasta do evento 2026/27 (a janela do evento vai até 31/05/2027 nos scripts), sem substituir os de 2026.
 2. Se houver, atualizar também o RONI e o ONI em `dados_brutos/indices_enos/` (e o SHA-256 em `FONTES.md`).
 3. Rodar os cinco scripts na ordem acima. Os meses novos entram sozinhos na base e nos arquivos do ReduzLab (como aconteceu com novembro de 2026, incluído em 05/12/2026).
-4. Atualizar os números deste README e dos documentos das etapas, e refazer os gráficos.
+4. Atualizar os números deste README e dos documentos das etapas, e refazer os gráficos: primeiro no ReduzLab (seção 3) e, em seguida, com `python scripts/graficos_projecoes.py`.
 
 ## Fontes dos dados
 

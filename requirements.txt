@@ -1,8 +1,10 @@
 # Dependências para reproduzir as etapas 3 a 6 (scripts/limpeza.py, scripts/montagem_base.py,
-# scripts/limpeza_reduzlab.py, scripts/distancia_centroides.py e scripts/graficos_distancia.py).
-# Versões exatas usadas para gerar os arquivos de dados_processados/ e graficos/distancia_centroides/.
+# scripts/limpeza_reduzlab.py, scripts/distancia_centroides.py e scripts/graficos_distancia.py)
+# e os gráficos do ReduzLab redesenhados (scripts/graficos_projecoes.py).
+# Versões exatas usadas para gerar os arquivos de dados_processados/, graficos/distancia_centroides/
+# e graficos/projecoes/.
 # Python usado: 3.13.
 pandas==2.3.2
 numpy==2.3.2
-# Só para os gráficos da etapa 6 (scripts/graficos_distancia.py):
+# Só para os gráficos (scripts/graficos_distancia.py e scripts/graficos_projecoes.py):
 matplotlib==3.11.2
